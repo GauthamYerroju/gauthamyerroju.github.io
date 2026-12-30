@@ -88,12 +88,12 @@
 
 <section id="results">
   <h2>What the measurements showed</h2>
-  <p class="lead">I decide by measuring, and I ask for the "before" run first. These four come from the two largest pieces of performance work.</p>
-  <div class="wide"><table class="chart"><caption class="visually-hidden">Four results, before and after</caption><thead><tr><th scope="col"><span class="visually-hidden">Result</span></th><th scope="col"><span class="key"><span><i class="is-before"></i>Before</span><span><i class="is-after"></i>After</span></span></th></tr></thead><tbody><tr><th scope="row">Written to disk while scrolling<small>In 60 seconds, 56,556 files (479 GB) on a hard drive</small></th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>163 MB</b></span><span class="bar is-after" style="--w:34.4%"><i></i><b><span class="visually-hidden">After </span>56 MB</b></span></td></tr>
+  <p class="lead">I decide by measuring, and I ask for the "before" run first. These four come from two pieces of performance work.</p>
+  <div class="wide"><table class="chart"><caption class="visually-hidden">Four results, before and after</caption><thead><tr><th scope="col"><span class="visually-hidden">Result</span></th><th scope="col"><span class="key"><span><i class="is-before"></i>Before</span><span><i class="is-after"></i>After</span></span></th></tr></thead><tbody><tr><th scope="row">Written by the server while scrolling<small>In 60 seconds, in a library of 56,556 files (479 GB) on a hard drive</small></th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>163 MB</b></span><span class="bar is-after" style="--w:34.4%"><i></i><b><span class="visually-hidden">After </span>56 MB</b></span></td></tr>
 <tr><th scope="row">Server delay in its slowest 1% of moments<small>The same test</small></th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>33 ms</b></span><span class="bar is-after" style="--w:72.7%"><i></i><b><span class="visually-hidden">After </span>24 ms</b></span></td></tr>
 <tr><th scope="row">Frames dropped on a phone<small>Scroll stress test</small></th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>61%</b></span><span class="bar is-after" style="--w:52.5%"><i></i><b><span class="visually-hidden">After </span>32%</b></span></td></tr>
 <tr><th scope="row">Frames dropped on a desktop<small>Scroll stress test</small></th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>30%</b></span><span class="bar is-after" style="--w:20.0%"><i></i><b><span class="visually-hidden">After </span>6%</b></span></td></tr></tbody></table></div>
-  <p class="quiet">The first two are from a USB hard drive. On a fast NVMe drive both stayed level, and on the hard drive pictures didn't appear any sooner: what went away is wasted work. The stress test moves the page from a script, which is stricter than a finger, so its numbers are higher than what you would see by hand.</p>
+  <p class="quiet">The first two are from a USB hard drive. On a fast NVMe drive both stayed level, and on the hard drive pictures didn't appear any sooner: what went away is wasted work. The stress test moves the page from a script, which is stricter than a finger: by hand, a late frame shows as a late or blank tile, not as a stutter.</p>
 </section>
 
 <section id="app">
@@ -144,7 +144,7 @@
       <p>They read, hash and decode files and make thumbnails, with sharp for images and FFmpeg for videos. A decoder that crashes takes down one worker, never the server.</p>
     </div>
     <ul class="links">
-      <li><strong>A limit per physical drive:</strong> four files at once on a hard drive, one per core on an SSD. Both were measured.</li>
+      <li><strong>A limit per physical drive:</strong> four files at once on a hard drive, one per core on an SSD. Measured on a USB hard drive and an NVMe drive.</li>
     </ul>
     <div class="layer">
       <h3>Your folders and drives</h3>
@@ -152,7 +152,7 @@
     </div>
   </div>
   <details>
-    <summary>Follow one new file from the disk to the screen</summary>
+    <summary>Follow one new image from the disk to the screen</summary>
     <ol class="prose">
       <li>The scanner finds its name and records it. The grid can already show a placeholder.</li>
       <li>A waiting job is saved with it, so a restart can't lose the work.</li>
@@ -178,16 +178,16 @@
       <div><dt>Keep only the open folder in the database <span class="verdict">Turned down</span></dt><dd>A half step. It became pointless once the open view turned out to be a list the server had already read for the grid.</dd></div>
       <div><dt>Keep priorities in the database and maintain their index better <span class="verdict">Turned down</span></dt><dd>It would have made new priority levels easier to add, and kept every write.</dd></div>
     </dl>
-    <div class="wide"><table class="chart"><caption>Written to disk by the server in 60 seconds<span>56,556 files, 479 GB, on a USB hard drive. The middle of three runs each.</span></caption>
+    <div class="wide"><table class="chart"><caption>Written by the server in 60 seconds<span>A library of 56,556 files, 479 GB, on a USB hard drive. The middle of three runs each.</span></caption>
 <thead><tr><th scope="col"><span class="visually-hidden">Test</span></th><th scope="col"><span class="key"><span><i class="is-before"></i>Before</span><span><i class="is-after"></i>After</span></span></th></tr></thead><tbody>
 <tr><th scope="row">Two tabs scrolling at once</th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>229.3 MB</b></span><span class="bar is-after" style="--w:28.2%"><i></i><b><span class="visually-hidden">After </span>64.6 MB</b></span></td></tr>
-<tr><th scope="row">Scrolling the whole library as one list</th><td><span class="bar is-before" style="--w:71.2%"><i></i><b><span class="visually-hidden">Before </span>163.2 MB</b></span><span class="bar is-after" style="--w:24.3%"><i></i><b><span class="visually-hidden">After </span>55.7 MB</b></span></td></tr>
+<tr><th scope="row">Scrolling the largest folder and its subfolders as one list</th><td><span class="bar is-before" style="--w:71.2%"><i></i><b><span class="visually-hidden">Before </span>163.2 MB</b></span><span class="bar is-after" style="--w:24.3%"><i></i><b><span class="visually-hidden">After </span>55.7 MB</b></span></td></tr>
 <tr><th scope="row">Switching between folders</th><td><span class="bar is-before" style="--w:40.7%"><i></i><b><span class="visually-hidden">Before </span>93.4 MB</b></span><span class="bar is-after" style="--w:36.3%"><i></i><b><span class="visually-hidden">After </span>83.3 MB</b></span></td></tr>
 <tr><th scope="row">Scrolling one big folder</th><td><span class="bar is-before" style="--w:35.0%"><i></i><b><span class="visually-hidden">Before </span>80.2 MB</b></span><span class="bar is-after" style="--w:28.9%"><i></i><b><span class="visually-hidden">After </span>66.2 MB</b></span></td></tr>
-<tr><th scope="row">Library open, not scrolling</th><td><span class="bar is-before" style="--w:16.0%"><i></i><b><span class="visually-hidden">Before </span>36.6 MB</b></span><span class="bar is-after" style="--w:14.6%"><i></i><b><span class="visually-hidden">After </span>33.5 MB</b></span></td></tr>
-<tr><th scope="row">Changing the sort order<small>Finished 1,509 files a minute instead of 907</small></th><td><span class="bar is-before" style="--w:13.2%"><i></i><b><span class="visually-hidden">Before </span>30.3 MB</b></span><span class="bar is-after" style="--w:21.7%"><i></i><b><span class="visually-hidden">After </span>49.7 MB</b></span></td></tr>
+<tr><th scope="row">The same list open, not scrolling</th><td><span class="bar is-before" style="--w:16.0%"><i></i><b><span class="visually-hidden">Before </span>36.6 MB</b></span><span class="bar is-after" style="--w:14.6%"><i></i><b><span class="visually-hidden">After </span>33.5 MB</b></span></td></tr>
+<tr><th scope="row">Changing the sort order<small>Finished 1,509 jobs a minute instead of 907</small></th><td><span class="bar is-before" style="--w:13.2%"><i></i><b><span class="visually-hidden">Before </span>30.3 MB</b></span><span class="bar is-after" style="--w:21.7%"><i></i><b><span class="visually-hidden">After </span>49.7 MB</b></span></td></tr>
 </tbody></table></div>
-    <p class="after-chart">Changing the sort order wrote more, because it got much more done in the same minute.</p>
+    <p class="after-chart">This counts everything the server process writes, almost all of it to disk. Changing the sort order wrote more, because it got much more done in the same minute.</p>
     <div class="wide"><table class="chart"><caption>Event-loop delay, 99th percentile<span>How long the server keeps other work waiting in its slowest 1% of moments. Lower is better.</span></caption>
 <thead><tr><th scope="col"><span class="visually-hidden">Test</span></th><th scope="col"><span class="key"><span><i class="is-before"></i>Before</span><span><i class="is-after"></i>After</span></span></th></tr></thead><tbody>
 <tr><th scope="row">Two tabs, hard drive</th><td><span class="bar is-before" style="--w:100.0%"><i></i><b><span class="visually-hidden">Before </span>41 ms</b></span><span class="bar is-after" style="--w:61.0%"><i></i><b><span class="visually-hidden">After </span>25 ms</b></span></td></tr>
@@ -216,9 +216,9 @@
 
   <article class="decision" id="thumbnails">
     <h3>Identify a file by its contents, but don't make people wait for that</h3>
-    <p class="lead">For 253 videos on a hard drive, the time to show every first thumbnail fell from 314 seconds to 46.</p>
+    <p class="lead">For 253 videos on a hard drive, read one at a time, the measured steps to every first thumbnail add up to 46 seconds instead of 314.</p>
     <p>In Cosmic a picture is its contents, not its path. Files with the same bytes are one picture with several copies, whatever they're called. The price is a hash of every byte, and for the largest video in the test, reading them all took 22 seconds before anything could appear.</p>
-    <p>I split the work twice. A first pass lists names without opening any file, so the grid fills with placeholders right away. Then a video of 4 MB or more is sampled: five small pieces give it a temporary fingerprint, and a single frame gives it a thumbnail. The full read follows later, when nothing more urgent waits.</p>
+    <p>The work is split twice. A first pass lists names without opening any file, so the grid fills with placeholders right away. Then a video of 4 MB or more is sampled: five small pieces give it a temporary fingerprint, and a single frame gives it a thumbnail. The full read follows later, when nothing more urgent waits.</p>
     <dl class="options">
       <div class="chosen"><dt>Sample first, hash in full later <span class="verdict">Chosen, for videos</span></dt><dd>Quick to show and still certain in the end. The cost is a second, later step, and some repeated work.</dd></div>
       <div><dt>Hash everything before showing anything <span class="verdict">Kept for images</span></dt><dd>Simplest. An image needs every byte to be decoded anyway, so sampling it first would only add seeks.</dd></div>
@@ -240,10 +240,10 @@
 
   <article class="decision" id="scrolling">
     <h3>Make a phone scroll smoothly, one measured fix at a time</h3>
-    <p class="lead">Five fixes were kept from more than twenty candidates, and dropped frames on the phone fell from 61% to 32%.</p>
+    <p class="lead">Six changes were kept from more than twenty candidates. The first round of them cut dropped frames on the phone from 61% to 32%.</p>
     <p>The grid stuttered on a mid-range Android phone, at 18 to 27 frames a second. Instead of applying a list of likely improvements, I had each one built behind a switch and measured on the phone itself. Every pass with a fix was paired with the same pass without it.</p>
-    <p>I shaped the test as much as the fixes. Each fix is measured against the ones already kept, not in every combination. When I asked whether all those layouts, sizes and patterns had ever changed a decision, they hadn't, so a run went from about 27 minutes to 4.</p>
-    <div class="wide"><table class="chart"><caption>Frames dropped on the phone, by kind of scrolling<span>A mid-range Android phone with a 60 Hz screen. 30 pairs of passes, with every fix off and on.</span></caption>
+    <p>I shaped the test as much as the fixes. Each fix is measured against the ones already kept, not in every combination. When I asked whether all those lists, sizes and patterns had ever changed a decision, most hadn't, so a run for one fix went from about 27 minutes to 4.</p>
+    <div class="wide"><table class="chart"><caption>Frames dropped on the phone, by kind of scrolling<span>A mid-range Android phone with a 60 Hz screen. 30 pairs of passes, with the first round of fixes off and on.</span></caption>
 <thead><tr><th scope="col"><span class="visually-hidden">Test</span></th><th scope="col"><span class="key"><span><i class="is-before"></i>Without the fixes</span><span><i class="is-after"></i>With them</span></span></th></tr></thead><tbody>
 <tr><th scope="row">Jumps of ten screens</th><td><span class="bar is-before" style="--w:84.1%"><i></i><b><span class="visually-hidden">Without the fixes </span>84.1%</b></span><span class="bar is-after" style="--w:55.0%"><i></i><b><span class="visually-hidden">With them </span>55.0%</b></span></td></tr>
 <tr><th scope="row">Long smooth scrolls</th><td><span class="bar is-before" style="--w:81.0%"><i></i><b><span class="visually-hidden">Without the fixes </span>81.0%</b></span><span class="bar is-after" style="--w:60.3%"><i></i><b><span class="visually-hidden">With them </span>60.3%</b></span></td></tr>
@@ -251,7 +251,7 @@
 <tr><th scope="row">Quick changes of direction</th><td><span class="bar is-before" style="--w:46.8%"><i></i><b><span class="visually-hidden">Without the fixes </span>46.8%</b></span><span class="bar is-after" style="--w:13.2%"><i></i><b><span class="visually-hidden">With them </span>13.2%</b></span></td></tr>
 <tr><th scope="row">Steady scrolling, 1,500 pixels a second</th><td><span class="bar is-before" style="--w:26.5%"><i></i><b><span class="visually-hidden">Without the fixes </span>26.5%</b></span><span class="bar is-after" style="--w:6.1%"><i></i><b><span class="visually-hidden">With them </span>6.1%</b></span></td></tr>
 </tbody></table></div>
-    <p class="after-chart">Desktop Chrome went from 29.8% to 6.0% in the same test.</p>
+    <p class="after-chart">Desktop Chrome went from 29.8% to 6.0% in the same test. Tile reuse, below, came after this run, and one small fix that was part of it was dropped afterwards.</p>
     <h4>What was tried</h4>
     <div class="wide">
       <table class="stack">
@@ -259,14 +259,14 @@
         <tbody>
           <tr><th scope="row">One name tooltip for the whole grid, not one per tile</th><td>39.0% to 30.3%</td><td>Kept</td></tr>
           <tr><th scope="row">Stop unchanged tiles from being drawn again</th><td>30.1% to 24.4%</td><td>Kept</td></tr>
-          <tr><th scope="row">Run the loading ring's animation only when it shows</th><td>39.0% to 32.0%, on a harder version of the test</td><td>Kept. It was on nobody's list.</td></tr>
+          <tr><th scope="row">Run the loading ring's animation only when it shows</th><td>39.0% to 32.0%, on a harder version of the test</td><td>Kept. An earlier check had judged it harmless.</td></tr>
           <tr><th scope="row">Reuse tiles instead of making new ones</th><td>1.8 points fewer, over 252 pairs</td><td>Kept, with a setting to turn it off</td></tr>
           <tr><th scope="row">One set of event handlers for all tiles</th><td>No gain in any of four runs</td><td>Built, measured, removed</td></tr>
           <tr><th scope="row">Slow down a desktop to imitate the phone</th><td>It slows scripts but not drawing</td><td>Dropped as a method</td></tr>
         </tbody>
       </table>
     </div>
-    <h4>The fix that wasn't on the list</h4>
+    <h4>The fix that came from a trace</h4>
     <p>Reusing tiles should have helped a lot, and at first it measured worse. I didn't want to drop it without knowing why, so I asked for a trace of what the browser was doing. The cause was somewhere else: every loading tile held a hidden spinning ring, and its animation made each of those tiles a drawing layer of its own. Fixing that gained 7 points, one of the largest gains of all.</p>
     <p>For tile reuse itself I set the size of the test and the rule for passing before the deciding run. It passed: the 95% range was 1.2 to 2.4 points fewer dropped frames.</p>
   </article>
@@ -284,7 +284,7 @@
           <tr><th scope="row">The disk or network gave an error</th><td>Waits 30 seconds, 2 minutes, then 10, then gives up</td><td>Drives and network shares recover.</td></tr>
           <tr><th scope="row">The drive was unplugged</th><td>Keeps the job and checks the folder every minute</td><td>Nothing is wrong with the file.</td></tr>
           <tr><th scope="row">The file is damaged</th><td>Reports it at once, with the decoder's own message</td><td>The same bytes give the same answer.</td></tr>
-          <tr><th scope="row">The worker went silent for 6 minutes</th><td>Stops it and reports the file, with no retry</td><td>A second try would block the drive for as long again.</td></tr>
+          <tr><th scope="row">The worker went silent for 6 minutes</th><td>Stops it and reports the file, with no retry</td><td>A second try would hold one of the drive's places for as long again.</td></tr>
           <tr><th scope="row">The file changed while being read</th><td>Drops the result and reads the new version</td><td>The result describes a file that no longer exists.</td></tr>
           <tr><th scope="row">The server stopped</th><td>Carries on with the jobs still waiting</td><td>They're in the database.</td></tr>
         </tbody>
@@ -319,9 +319,9 @@
     <h4>A classifier that scored 99%</h4>
     <p>An experiment sorted line art from photographs and scored 99%. That seemed too good, so I asked for examples and looked at the pictures myself. On pictures it hadn't been given labels for, it did no better than chance. The labels came from the folders, so it had learned where each picture came from, not what it showed.</p>
     <p>I rejected it. The docs record what failed and what the next attempt needs, which is labels set by hand, picture by picture.</p>
-    <h4>A scroll that showed 12% fewer pictures</h4>
+    <h4>A scroll that showed 8 to 12% fewer pictures</h4>
     <p>After the queue was rebuilt, scrolling steadily through one big folder showed fewer pictures in time. The write-up offered a likely reason. I asked for the real one.</p>
-    <p>It was in another feature. To reject unknown files early, Cosmic had begun reading the first 4 KB of every file separately. That made each full read about 3 ms longer, and at the hard drive's limit that was enough. I proposed checking the bytes already being read instead, which kept nearly all of the feature at no cost.</p>
+    <p>It was in another feature. To reject unknown files early, Cosmic had begun reading the first 4 KB of every file separately. That made each full read about 3 ms longer, and at the hard drive's limit that was enough. I proposed checking the bytes already being read instead, which kept most of the feature at no extra cost.</p>
     <div class="wide">
       <table class="stack">
         <caption>Pictures shown while still on screen, of 2,883<span>Averages of 6 runs per version, alternating, on a USB hard drive.</span></caption>
@@ -343,13 +343,13 @@
       <thead><tr><th scope="col">Idea</th><th scope="col">Decision</th><th scope="col">Why</th></tr></thead>
       <tbody>
         <tr><th scope="row">Rewrite the server in Rust</th><td>No</td><td>It would be faster mainly where the disk and C libraries already set the pace, and slower to develop and review.</td></tr>
-        <tr><th scope="row">Cloud AI</th><td>Never</td><td>Nothing about a private collection should leave the computer. AI features come later, as an option that runs locally, and every release before them has to be useful without AI.</td></tr>
+        <tr><th scope="row">Cloud AI</th><td>Never</td><td>No picture should be sent to an outside AI service. AI features come later, as an option that runs locally, and every release before them has to be useful without AI.</td></tr>
         <tr><th scope="row">Browse the server's disks from another device</th><td>No</td><td>It's a capability I don't want to exist, however convenient.</td></tr>
         <tr><th scope="row">Move the data folder while the app runs</th><td>Only at first start</td><td>The app can't tell "move my files" from "my drive letter changed", and guessing wrong is unsafe.</td></tr>
         <tr><th scope="row">Follow links between folders</th><td>Not in this release</td><td>Done halfway it brings loops and duplicates. Cosmic counts links and says it skipped them.</td></tr>
         <tr><th scope="row">A setting for the thumbnail size</th><td>Dropped</td><td>The design kept growing, so I asked for research. It led to one well-chosen size.</td></tr>
         <tr><th scope="row">A timer that protects low-priority work from waiting forever</th><td>Built, then removed</td><td>A better reading order made it unnecessary. It would have let through 12 files an hour and needed a timer per drive.</td></tr>
-        <tr><th scope="row">A cache of screen-sized previews</th><td>Deferred</td><td>Nobody knows yet how much space it would take for a whole collection.</td></tr>
+        <tr><th scope="row">A cache of screen-sized previews</th><td>Deferred</td><td>The space it would take for a whole collection hasn't been worked out.</td></tr>
       </tbody>
     </table>
   </div>
@@ -360,7 +360,7 @@
   <p class="lead">The agents write quickly and explain themselves well, including when they're wrong. My work is deciding what gets built, and making it cheap to find out whether it's right.</p>
 
   <h4>Decisions come before code</h4>
-  <p>Every feature starts as questions, each with its options and what each one costs. I settle them one at a time, and the decision is written into the docs with its reason and date. Tuned numbers are listed with the measurement behind them, or with a plain "no reason recorded".</p>
+  <p>Features start as questions, with the options and what each one costs. I settle them one at a time, and the decision is written into the docs with its reason and date. Tuned numbers are listed with the measurement behind them, or with a plain "no reason recorded".</p>
 
   <h4>Parallel work has one owner per piece</h4>
   <p>Several agents work at once, each on its own copy of the code. For one reorganisation of the docs, a coordinating session ran 18 others. No two agents are given the same files, and their questions come to me in one batch.</p>
@@ -405,7 +405,7 @@
       </ul>
     </div>
   </div>
-  <p>Later releases are planned, not built: importing, finding similar pictures, tags and search, then optional AI that runs on your own computer.</p>
+  <p>Later releases are planned, not built: importing, finding similar pictures, tags and search, optional online lookups, then optional AI that runs on your own computer.</p>
   <p class="quiet">Built with TypeScript, Node.js, Fastify, SQLite, WebSockets, FFmpeg, sharp and Vue 3. The source isn't public.</p>
 </section>
 
