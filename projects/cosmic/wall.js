@@ -108,12 +108,18 @@
     if (map.width !== width) map.width = width;
     if (map.height !== height) map.height = height;
     pen.clearRect(0, 0, width, height);
+    const style = getComputedStyle(map); // the colours are set in cosmic.css
+    const colours = {
+      read: style.getPropertyValue('--wall-read'),
+      busy: style.getPropertyValue('--wall-busy'),
+      wait: style.getPropertyValue('--wall-wait'),
+    };
     const cell = width / FILES;
     for (let i = 0; i < FILES; i++) {
-      pen.fillStyle = state[i] === 2 ? '#0c80df' : state[i] === 1 ? '#323232' : '#d5d5d5';
+      pen.fillStyle = state[i] === 2 ? colours.read : state[i] === 1 ? colours.busy : colours.wait;
       pen.fillRect(i * cell, 6 * ratio, Math.max(1, cell - ratio * 0.5), height - 12 * ratio);
     }
-    pen.strokeStyle = '#323232';
+    pen.strokeStyle = colours.busy;
     pen.lineWidth = 2 * ratio;
     pen.strokeRect(
       screen[0] * cell + ratio,

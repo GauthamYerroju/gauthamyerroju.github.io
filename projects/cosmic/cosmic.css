@@ -1,4 +1,96 @@
-/* Only the interactive parts of the Cosmic pages. Everything else is the site's own style. */
+/* The Cosmic pages only: a dark look in the app's own colours, and the interactive parts.
+   Nothing else on the site loads this file. Fonts are the site's own. */
+
+:root {
+  color-scheme: dark;
+  --c-bg: #24272c;
+  --c-raised: #2f3339;
+  --c-sunken: #1b1d21;
+  --c-ink: #dfe2e8;
+  --c-strong: #f3f4f7;
+  --c-muted: #b4bac5;
+  --c-line: #4a505a;
+  --c-accent: #dda3e4;
+  --c-bad: #f08a8a;
+  --c-before: #727a88; /* the grey of "before" bars: context, not a series of its own */
+  --c-after: #c07acb;
+  --c-short: #4a5160;
+  --c-long: #c98a3a;
+  accent-color: var(--c-accent);
+}
+
+/* The site's own parts, recoloured */
+
+html {
+  background-color: var(--c-bg);
+  color: var(--c-ink);
+}
+body {
+  color: var(--c-ink);
+}
+h1,
+h2,
+h3,
+h4,
+strong {
+  color: var(--c-strong);
+}
+a,
+a:hover,
+a:focus,
+#nav a,
+#nav-links a {
+  color: var(--c-ink);
+}
+#header {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+#header h1 span {
+  color: var(--c-muted);
+}
+#nav-links a::before,
+#nav-list:after,
+#menu,
+#menu:after,
+#menu:before,
+#menu.btn-close:before,
+#menu.btn-close:after {
+  background-color: var(--c-ink);
+}
+#menu.btn-close {
+  background: none;
+}
+#nav {
+  background-color: var(--c-sunken);
+  opacity: 0.98;
+}
+#nav a:hover {
+  background-color: var(--c-line);
+}
+#post-page > .content a,
+footer a {
+  color: var(--c-accent);
+  border-bottom-color: var(--c-muted);
+}
+#post-page > .content a:hover,
+footer a:hover {
+  color: var(--c-strong);
+  border-bottom-color: var(--c-strong);
+}
+#post-page > .content a:focus,
+footer a:focus {
+  color: var(--c-accent);
+}
+code {
+  color: var(--c-strong);
+  background-color: var(--c-raised);
+}
+footer {
+  background-color: var(--c-bg);
+  color: var(--c-muted);
+}
+
+/* The interactive parts */
 
 .cosmic-controls {
   display: flex;
@@ -25,16 +117,19 @@
 }
 .wall i {
   aspect-ratio: 1;
-  background-color: #e8e8e8;
+  background-color: var(--c-raised);
 }
 .wall i.reading {
-  box-shadow: inset 0 0 0 3px #0c80df;
+  box-shadow: inset 0 0 0 3px var(--c-accent);
 }
 .wall i.done {
   background-image: url('img/wall.webp');
   background-size: 1200% 1000%;
 }
 .wall-map {
+  --wall-read: var(--c-accent);
+  --wall-busy: var(--c-strong);
+  --wall-wait: var(--c-line);
   display: block;
   width: 100%;
   height: 24px;
@@ -61,29 +156,29 @@
   overflow: visible;
 }
 .diagram-map line {
-  stroke: #ccc;
+  stroke: var(--c-line);
   stroke-width: 2;
 }
 .diagram-map line.active {
-  stroke: #0c80df;
+  stroke: var(--c-accent);
   stroke-width: 3;
 }
 .diagram-map line.lost {
-  stroke: #c62828;
+  stroke: var(--c-bad);
   stroke-dasharray: 6 6;
 }
 .diagram-map circle {
-  fill: #0c80df;
+  fill: var(--c-accent);
 }
 .diagram-map circle.lost {
-  fill: #c62828;
+  fill: var(--c-bad);
 }
 .diagram-box {
   position: relative;
   z-index: 1;
   padding: 0.7em;
-  background: #fff;
-  border: 2px solid #ccc;
+  background: var(--c-raised);
+  border: 2px solid var(--c-line);
   border-radius: 4px;
   font-size: 0.85em;
   line-height: 1.35;
@@ -91,7 +186,7 @@
   overflow-wrap: anywhere;
 }
 .diagram-box.active {
-  border-color: #0c80df;
+  border-color: var(--c-accent);
 }
 .diagram-box small {
   display: block;
@@ -109,7 +204,7 @@
   gap: 8px;
 }
 .queue-slots > div {
-  border: 2px solid #ccc;
+  border: 2px solid var(--c-line);
   border-radius: 4px;
   padding: 0.4em;
   height: 4.2em;
@@ -128,14 +223,15 @@
 .queue-files i {
   min-width: 1.9em;
   padding: 0 0.3em;
-  background: #e3f0fc;
-  color: #323232;
+  background: var(--c-short);
+  color: var(--c-strong);
   font: 0.75em/1.8 'Open Sans', sans-serif;
   text-align: center;
 }
 .queue-files i.long {
   min-width: 4em;
-  background: #ffe0b8;
+  background: var(--c-long);
+  color: var(--c-sunken);
 }
 
 /* Before and after bars */
@@ -169,10 +265,12 @@
   flex: none;
   width: var(--w);
   height: 0.7em;
-  background: #9e9e9e;
+  background: var(--c-before);
 }
-.bars span + span i {
-  background: #0c80df;
+.bars span + span i,
+.bars-key i + i,
+.bars-key .after {
+  background: var(--c-after);
 }
 .bars b {
   flex: none;
@@ -212,7 +310,7 @@
 }
 #post-page table:not(.bars) :is(th, td) {
   padding: 0.35em 1em 0.35em 0;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--c-line);
   text-align: left;
   vertical-align: top;
 }
@@ -229,13 +327,27 @@
 .throttle-box {
   height: 9em;
   overflow-y: auto;
-  border: 2px solid #ccc;
+  border: 2px solid var(--c-line);
   border-radius: 4px;
 }
 .throttle-box > div {
   height: 300em;
-  background: repeating-linear-gradient(#fff 0 2em, #e3f0fc 2em 4em);
+  background: repeating-linear-gradient(var(--c-raised) 0 2em, var(--c-sunken) 2em 4em);
 }
 #slots-level {
   vertical-align: middle;
+}
+
+/* The key above a pair of bars */
+
+.bars-key {
+  display: inline-block;
+  margin-right: 1em;
+}
+.bars-key i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  background: var(--c-before);
 }
