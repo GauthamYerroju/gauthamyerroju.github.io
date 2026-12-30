@@ -1,228 +1,160 @@
 ---
 layout: default
 title: Cosmic, engineering notes
-description: The architecture of Cosmic, one subsystem at a time, with how each part works today, how it got there and what was measured.
+description: The architecture of Cosmic, one subsystem at a time, in the terms of system design, with diagrams and models you can operate.
 image: /projects/cosmic/img/share.jpg
 ---
 <link rel="stylesheet" href="/projects/cosmic/cosmic.css">
+<svg class="icons" aria-hidden="true">
+    <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7v10a2 2 0 0 0 2 2h6"/><circle cx="17" cy="16" r="3"/><path d="m19.2 18.2 2.3 2.3"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.5 4.5l2.5 1.5-2.5 1.5zM4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 11h.01M7 17.5h.01M17 17.5h.01"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+</svg>
 <article id="post-page">
     <div class="content">
+        <nav class="page-index" aria-label="On this page">
+            <ul>
+                <li><a href="#goals">Goals</a></li>
+                <li><a href="#system">Architecture</a></li>
+                <li><a href="#subsystems">Subsystems</a>
+                    <ul>
+                        <li><a href="#catalog">Catalog</a></li>
+                        <li><a href="#processing">Processing</a></li>
+                        <li><a href="#failures">Failures</a></li>
+                        <li><a href="#live">Live updates</a></li>
+                        <li><a href="#pacing">Pacing and limits</a></li>
+                        <li><a href="#browsing">Browsing</a></li>
+                        <li><a href="#access">Access</a></li>
+                    </ul>
+                </li>
+                <li><a href="#measuring">How I measure</a></li>
+                <li><a href="#working">How I work</a></li>
+                <li><a href="../">Back to the project</a></li>
+            </ul>
+        </nav>
+
         <h1>Cosmic: engineering notes</h1>
-        <p>The architecture of Cosmic, one subsystem at a time. Each section says how the part works today, how it got there, and what was measured along the way. For a shorter tour, see <a href="../">the project page</a>.</p>
-        <ul class="notes-contents">
-            <li><a href="#goals">Design goals</a></li>
-            <li><a href="#system">How it fits together</a></li>
-            <li><a href="#catalog">The catalog</a></li>
-            <li><a href="#processing">Processing</a></li>
-            <li><a href="#failures">Failures</a></li>
-            <li><a href="#live">Live updates</a></li>
-            <li><a href="#browsing">Browsing</a></li>
-            <li><a href="#access">Access</a></li>
-            <li><a href="#measuring">How I measure</a></li>
-            <li><a href="#cuts">What I turned down</a></li>
-            <li><a href="#working">How I work</a></li>
-        </ul>
+        <p>Cosmic is a self-hosted catalog for very large picture and video collections. These notes go through its design one subsystem at a time: the problem, the pattern that answers it, and how the design got there. Most parts have a model you can operate.</p>
 
-        <h2 id="goals">Design goals</h2>
-        <p>Cosmic is for one person with a very large collection: tens or hundreds of thousands of pictures and videos, gathered over years, mostly with file names that say nothing. That's too many to organise by hand. I set most of these goals before any code was written, and most of the choices further down follow from one of them.</p>
+        <h2 id="goals">Goals</h2>
+        <p class="idea">One person, hundreds of thousands of files, and an app that never makes them wait.</p>
         <ul>
-            <li><strong>A catalog first.</strong> Files are cataloged where they are. In the folders it watches, Cosmic never copies, moves, renames or edits anything.</li>
-            <li><strong>Data follows the picture, not the path.</strong> A picture is identified by its contents, so what is known about it doesn't depend on a name or a folder.</li>
-            <li><strong>Local by default, and AI by choice.</strong> AI is off by default. No picture goes to a cloud AI service unless the owner opts in, and anything else that leaves the computer is opt-in and shown too. Planned: an MCP server, so an AI assistant of the owner's choice can work with the catalog, and optional AI tagging that runs on the owner's own computer.</li>
-            <li><strong>Every interaction answers at once.</strong> A click shows its effect within a frame, and placeholders stand in for whatever is still loading.</li>
-            <li><strong>Never lose progress.</strong> Work survives a crash or a restart and carries on where it stopped. Only the listing of folders starts over, and that is quick.</li>
-            <li><strong>One bad file never breaks the whole.</strong> It's reported and skipped, and everything else continues.</li>
-            <li><strong>Honest status.</strong> "Still reading" and "nothing found" are different answers, and errors are shown.</li>
+            <li><strong>Catalog in place.</strong> Watched folders are read-only.</li>
+            <li><strong>Data follows the picture, not the path.</strong></li>
+            <li><strong>Local by default, AI by choice.</strong> AI is off by default and opt-in. Planned: an MCP server and on-device tagging.</li>
+            <li><strong>Every click answers at once.</strong></li>
+            <li><strong>Never lose progress.</strong> Work survives a crash or a restart.</li>
+            <li><strong>One bad file never breaks the whole.</strong></li>
+            <li><strong>Honest status.</strong> "Still reading" and "nothing found" are different answers.</li>
         </ul>
-        <p>Left out on purpose: backing up phones, several user accounts, public sharing and editing pictures.</p>
 
-        <h2 id="system">How it fits together</h2>
-        <p>One server process does the deciding, separate worker processes do the heavy and risky work, and the browser draws only what's near the screen. Choose something that happens and step through it.</p>
+        <h2 id="system">Architecture</h2>
+        <p class="idea">One process decides, a pool of processes does the heavy work, and the browser draws only what's near the screen.</p>
+        <p class="terms"><b>Concepts</b><span>Worker pool</span><span>Process isolation</span><span>Request and push channels</span></p>
         <div class="diagram" id="system-diagram">
             <div class="diagram-map">
-                <div class="diagram-box" data-box="tab" style="grid-area: 1 / 2"><strong>Browser tab</strong><small>Vue 3, on any device</small></div>
-                <div class="diagram-box" data-box="scanner" style="grid-area: 2 / 1"><strong>Scanner</strong><small>lists folders</small></div>
-                <div class="diagram-box" data-box="scheduler" style="grid-area: 2 / 2"><strong>Scheduler</strong><small>picks what to read</small></div>
-                <div class="diagram-box" data-box="hub" style="grid-area: 2 / 3"><strong>Live hub</strong><small>talks to open tabs</small></div>
-                <div class="diagram-box" data-box="drive" style="grid-area: 3 / 1"><strong>Drives</strong><small>the files, read only</small></div>
-                <div class="diagram-box" data-box="worker" style="grid-area: 3 / 2"><strong>Workers</strong><small>one process per core</small></div>
-                <div class="diagram-box" data-box="catalog" style="grid-area: 3 / 3"><strong>Catalog</strong><small>SQLite</small></div>
+                <div class="diagram-group" style="grid-area: 2 / 1 / 4 / 4"><span>Server process</span></div>
+                <div class="diagram-box" data-box="tab" data-tone="blue" style="grid-area: 1 / 1"><svg class="ico"><use href="#i-browser"/></svg><strong>Tab on the PC</strong><small>the one in use</small></div>
+                <div class="diagram-box" data-box="tab2" data-tone="blue" style="grid-area: 1 / 3"><svg class="ico"><use href="#i-phone"/></svg><strong>Tab on a phone</strong><small>open on the same folder</small></div>
+                <div class="diagram-box" data-box="api" data-tone="blue" style="grid-area: 2 / 1"><svg class="ico"><use href="#i-api"/></svg><strong>HTTP API</strong><small>asks and answers</small></div>
+                <div class="diagram-box" data-box="hub" data-tone="green" style="grid-area: 2 / 3"><svg class="ico"><use href="#i-hub"/></svg><strong>Live hub</strong><small>pushes to tabs</small></div>
+                <div class="diagram-box" data-box="scanner" data-tone="amber" style="grid-area: 3 / 1"><svg class="ico"><use href="#i-scan"/></svg><strong>Scanner</strong><small>lists folders</small></div>
+                <div class="diagram-box" data-box="catalog" data-tone="violet" style="grid-area: 3 / 2"><svg class="ico"><use href="#i-db"/></svg><strong>Catalog</strong><small>SQLite</small></div>
+                <div class="diagram-box" data-box="scheduler" data-tone="orchid" style="grid-area: 3 / 3"><svg class="ico"><use href="#i-queue"/></svg><strong>Scheduler</strong><small>picks what's next</small></div>
+                <div class="diagram-box" data-box="drive" data-tone="grey" style="grid-area: 4 / 1"><svg class="ico"><use href="#i-drive"/></svg><strong>Drives</strong><small>the files, read only</small></div>
+                <div class="diagram-box" data-box="worker" data-tone="orange" style="grid-area: 4 / 2"><svg class="ico"><use href="#i-cpu"/></svg><strong>Workers</strong><small>one process per core</small></div>
             </div>
             <div class="diagram-flows">
                 <h4>A new picture is found</h4>
-                <ol data-flow="A new picture is found">
-                    <li data-from="drive" data-to="scanner">The scanner lists the folder: names, sizes and dates. It doesn't open a single file, so even a large folder is listed quickly.</li>
-                    <li data-from="scanner" data-to="catalog">It records the file, and a job that says the file still has to be read. If the server stops now, the job is still there when it starts again.</li>
-                    <li data-from="hub" data-to="tab">Open tabs are told that the folder has new files, and can show placeholders for them.</li>
-                    <li data-from="scanner" data-to="scheduler">The scheduler learns about the job. It starts the job when a worker and a place on the file's drive are free.</li>
+                <ol data-flow="A new picture is found" data-intro="Step 0: a new file has been copied into a watched folder, and nothing knows about it yet.">
+                    <li data-from="drive" data-to="scanner">The scanner lists the folder: names, sizes and dates. It opens no file, so even a large folder is listed quickly.</li>
+                    <li data-from="scanner" data-to="catalog">It saves the file, and a job that says the file still has to be read. A restart can't lose that job.</li>
+                    <li data-from="catalog" data-to="scheduler">The scheduler takes the job when a worker and a place on the file's drive are free.</li>
                     <li data-from="scheduler" data-to="worker">A worker process gets the job.</li>
-                    <li data-from="drive" data-to="worker">The worker reads the file. From its bytes come the real format, a hash of the contents, the size, the dates and a thumbnail.</li>
+                    <li data-from="drive" data-to="worker">The worker reads the file: its real format, a hash of its contents, its size and dates, and a thumbnail.</li>
                     <li data-from="worker" data-to="scheduler">The result goes back to the server process.</li>
                     <li data-from="scheduler" data-to="catalog">The picture is saved and the job is deleted.</li>
-                    <li data-from="hub" data-to="tab">If the file is on someone's screen, open tabs are told at once and fetch its thumbnail. Other changes are announced in batches, once a second.</li>
+                    <li data-from="scheduler" data-to="hub">The live hub hears that the picture is ready.</li>
+                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the tab on the PC is told, and fetches the thumbnail if it shows the picture.</li>
+                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone is told in the same way. No tab has to ask.</li>
                 </ol>
                 <h4>A folder is opened</h4>
-                <ol data-flow="A folder is opened">
-                    <li data-from="tab" data-to="catalog">The tab asks for the folder's whole list over HTTP: the shape of every picture, as compact arrays.</li>
-                    <li data-from="catalog" data-to="tab">The grid lays out the full page at once from those shapes. A file that hasn't been read yet is drawn square until its shape is known.</li>
-                    <li data-from="tab" data-to="catalog">Names, durations and other details are read only for the pictures near the screen.</li>
-                    <li data-from="tab" data-to="hub">Over the live socket, the tab reports which files are on its screen.</li>
-                    <li data-from="hub" data-to="scheduler">Those files move to the front of the queue.</li>
+                <ol data-flow="A folder is opened" data-intro="Step 0: someone clicks a folder in the tab on the PC.">
+                    <li data-from="tab" data-to="api" data-kind="http">HTTP: the tab asks for the folder's whole list.</li>
+                    <li data-from="api" data-to="catalog">One query reads the shape of every picture in it.</li>
+                    <li data-from="api" data-to="tab" data-kind="http">HTTP: the list comes back as compact arrays, and the grid lays out the whole folder at once.</li>
+                    <li data-from="tab" data-to="hub" data-kind="socket">Socket: the tab reports which files are on its screen.</li>
+                    <li data-from="hub" data-to="scheduler">Those files move to the front of the queue, in memory.</li>
                 </ol>
                 <h4>Someone scrolls</h4>
-                <ol data-flow="Someone scrolls">
-                    <li data-from="tab" data-to="hub">The tab keeps reporting what's on its screen. The reports are throttled: one goes out at once, then at most one every 150 ms, and a last one where the scrolling stops.</li>
-                    <li data-from="hub" data-to="scheduler">The scheduler replaces what it held for that tab, in memory. Nothing is written to the database.</li>
-                    <li data-from="scheduler" data-to="worker">The next free place goes to a file on that screen. Files already being read are finished first.</li>
-                    <li data-from="worker" data-to="scheduler">Each file reports back as soon as its thumbnail is ready.</li>
-                    <li data-from="hub" data-to="tab">The picture replaces its placeholder.</li>
+                <ol data-flow="Someone scrolls" data-intro="Step 0: the folder is open on both devices, and someone starts scrolling on the PC.">
+                    <li data-from="tab" data-to="hub" data-kind="socket">Socket: the tab keeps reporting its screen, throttled to one report every 150 ms.</li>
+                    <li data-from="hub" data-to="scheduler">The scheduler replaces what it held for that tab. Nothing is written to the database.</li>
+                    <li data-from="scheduler" data-to="worker">The next free worker gets a file from that screen.</li>
+                    <li data-from="worker" data-to="scheduler">It reports back as soon as the thumbnail is ready.</li>
+                    <li data-from="scheduler" data-to="hub">The live hub hears about it.</li>
+                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the tab is told, and the picture replaces its placeholder.</li>
+                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone hears it too, so both screens stay the same.</li>
                 </ol>
             </div>
         </div>
         <h3 id="blocking">Nothing blocks</h3>
-        <p>The server process has one main thread, and everything that keeps the app quick goes through it. So it only answers requests, talks to the database and decides what runs next. Reading, hashing and decoding run in worker processes, at below-normal priority, so the app and the rest of the computer stay responsive while a collection is read.</p>
-        <p>This page can show why. Both buttons do the same two seconds of arithmetic, once on the page's own thread and once in a worker. The bar is moved by the page's thread.</p>
-        <div class="panel" id="block-demo">
-            <div class="cosmic-controls">
-                <button type="button" data-where="page">Work on the page's thread</button>
-                <button type="button" data-where="worker">Work in a worker</button>
-            </div>
-            <progress max="1" value="0" aria-label="A bar that the page's thread moves"></progress>
-            <dl class="results" aria-live="polite">
-                <div><dt>On the page's thread</dt><dd data-result="page">not run yet</dd></div>
-                <div><dt>In a worker</dt><dd data-result="worker">not run yet</dd></div>
-            </dl>
-            <p class="panel-note">Each result is the longest pause between two frames of the bar.</p>
-        </div>
-        <p>The same idea runs through the app. Clicking a screen's icon highlights it at once, and a loading line appears if that screen's code takes more than 100 ms to arrive. How long the server keeps other work waiting is one of the numbers the queue's benchmark reports.</p>
-        <h3>Why processes and not threads</h3>
-        <p>Image and video decoders are large C libraries, and a damaged file can crash them. A crash inside a thread would take the whole server with it. A crash in a worker process takes down that worker only, and another is started when work needs it. The price is 50 to 100 MB of memory for each worker.</p>
+        <p>The server has one main thread, and every click goes through it. So it only answers requests, talks to the database, schedules, and lists folders for scans. The longest reads, the lists of a folder's pictures, have a thread of their own. Background reading, hashing and decoding run in worker processes at low priority. Run the model both ways: clicks keep arriving while one video is decoded.</p>
+        <div class="panel" id="block-demo"><p class="panel-note">This model needs JavaScript.</p></div>
+        <p>Workers are processes, not threads, because decoders are large C libraries that a damaged file can crash. A crashed process takes down one worker. A crashed thread would take the server. The price is 50 to 100 MB of memory for each worker.</p>
 
-        <h2 id="catalog">The catalog</h2>
-        <h3>How it works today</h3>
-        <p>The catalog is a SQLite database. A scan lists each watched folder without opening any file: it records each name, size and date, and a job that says the file still has to be read. Processing then reads each new or changed file, and identifies it by a BLAKE3 hash of its whole contents.</p>
-        <ul>
-            <li><strong>Folders</strong> that Cosmic watches.</li>
-            <li><strong>Copies:</strong> one row for each file at a path.</li>
-            <li><strong>Images:</strong> one row for each distinct content. Two files with the same bytes are two copies of one image, and share one thumbnail.</li>
-            <li><strong>Jobs:</strong> the files still to be read.</li>
-            <li><strong>Failures:</strong> the cause, and what the decoder said.</li>
-        </ul>
-        <div class="diagram" id="identity-diagram">
-            <div class="diagram-map">
-                <div class="diagram-box" data-box="file" style="grid-area: 1 / 1"><strong>File</strong><small>on a drive</small></div>
-                <div class="diagram-box" data-box="sample" style="grid-area: 1 / 2"><strong>Sample</strong><small>five small pieces</small></div>
-                <div class="diagram-box" data-box="full" style="grid-area: 2 / 2"><strong>Full read</strong><small>every byte, hashed</small></div>
-                <div class="diagram-box" data-box="grid" style="grid-area: 1 / 3"><strong>Grid</strong><small>what is shown</small></div>
-                <div class="diagram-box" data-box="catalog" style="grid-area: 2 / 3"><strong>Catalog</strong><small>pictures by hash</small></div>
-            </div>
-            <div class="diagram-flows">
-                <h4>A new image</h4>
-                <ol data-flow="A new image">
-                    <li data-from="file" data-to="full">The image is read whole. Its decoder needs every byte anyway, so sampling it first would only add work.</li>
-                    <li data-from="full" data-to="catalog">Its hash isn't in the catalog, so this is a new picture. It's saved with its thumbnail.</li>
-                    <li data-from="catalog" data-to="grid">The thumbnail replaces the placeholder.</li>
-                </ol>
-                <h4>The same image under another name</h4>
-                <ol data-flow="The same image under another name">
-                    <li data-from="file" data-to="full">The name and folder say nothing about it, so the file is read and hashed like any other.</li>
-                    <li data-from="full" data-to="catalog">The hash is already there. The file is added as another copy of that picture, and no second thumbnail is made.</li>
-                    <li data-from="catalog" data-to="grid">In a view that holds both, they show as one picture with a count.</li>
-                </ol>
-                <h4>A big video</h4>
-                <ol data-flow="A big video">
-                    <li data-from="file" data-to="sample">A video of 4 MB or more is sampled first: its size and five 64 KB pieces give it a temporary fingerprint.</li>
-                    <li data-from="sample" data-to="grid">One frame becomes its first thumbnail, so it can be seen long before it's read.</li>
-                    <li data-from="file" data-to="full">When nothing more urgent waits, the whole file is read and hashed.</li>
-                    <li data-from="full" data-to="catalog">The full hash takes the place of the temporary fingerprint, and the video becomes a picture like any other.</li>
-                    <li data-from="catalog" data-to="grid">It gets its film strip, the row of frames that the pointer steps through.</li>
-                </ol>
-            </div>
-        </div>
-        <p>Before listing a folder, a scan checks that it's still the same one, by its drive's volume ID, the folder's own ID and its creation time. A folder that can't be reached is offline, and its pictures stay in the catalog. If another drive has taken the same letter, Cosmic asks before scanning it. Recognising files that were moved or renamed is being built now.</p>
+        <h2 id="subsystems">Subsystems</h2>
 
-        <h3 id="thumbs">How it got here</h3>
+        <h3 id="catalog">Catalog</h3>
+        <p class="idea">A picture is its contents, not its name or its folder.</p>
+        <p class="terms"><b>Concepts</b><span>Content-addressed storage</span><span>Deduplication</span><span>Two-phase ingestion</span><span>Immutable caching</span></p>
+        <p>Every file is identified by a BLAKE3 hash of its contents. Rename, copy or change a file below, and watch what the catalog makes of it.</p>
+        <div class="panel" id="identity-demo">
+            <div class="cosmic-controls"><button type="button" data-do="restart">Restart</button></div>
+            <p class="panel-status" id="identity-log" aria-live="polite"></p>
+            <div class="identity-columns">
+                <div><p class="queue-label">Files on the drive</p><ul class="identity-files"></ul></div>
+                <div><p class="queue-label">Pictures in the catalog: <span class="identity-count"></span></p><ul class="identity-pictures"></ul></div>
+            </div>
+            <p class="panel-note">The six characters stand for the hash. Each colour stands for one set of contents.</p>
+        </div>
         <ul>
-            <li><strong>The first version hashed every file in full before showing anything.</strong> The largest video in the test took 22 seconds to read, with nothing to see meanwhile.</li>
-            <li><strong>The first plan was a size rule:</strong> any file over 16 MB would get a quick fingerprint and a thumbnail first. A day later, before it was built, the measurements replaced it. A fingerprint only helps when the first thumbnail doesn't need the whole file. That is true of videos, which need one frame, and false of images, whose decoder reads every byte anyway.</li>
-            <li><strong>Today only videos of 4 MB or more are sampled.</strong> The measurement was later repeated on a real library.</li>
-            <li><strong>Thumbnail addresses were redesigned after a bug.</strong> They were built from a picture's number in the catalog, so after a catalog was deleted and made again, the browser's cache showed the old catalog's thumbnails. They're now built from the picture's contents.</li>
+            <li><strong>Two passes.</strong> A scan lists names, sizes and dates without opening a file, so the grid fills with placeholders in seconds. Reading and hashing follow, in the order the screen needs.</li>
+            <li><strong>Sample first, for big videos.</strong> Hashing everything first left a 1.9 GB video blank for 22 seconds. A video of 4 MB or more now gets a fingerprint from five small samples and one frame as a thumbnail, and its full hash later.</li>
+            <li><strong>Images are still read whole.</strong> The first plan sampled any file over 16 MB. The measurements showed that an image's decoder reads every byte anyway, so the rule became "videos only" before it was built.</li>
+            <li><strong>Thumbnails are addressed by contents too.</strong> The browser can cache them for good. This replaced addresses by catalog number, which showed the wrong picture after a catalog was made again.</li>
         </ul>
-        <h3>What was measured</h3>
+        <p class="chart-title">Measured: time to the first thumbnail</p>
+        <p>The same 253 videos on two drives, reading each in full first, then sampling first.</p>
         <table class="bars">
-            <caption>Time to every first thumbnail for 253 videos (17 GB), read one at a time. Each time is the sum of its measured steps.<br><span class="bars-key"><i></i>Reading the whole file and making the full film strip first</span> <span class="bars-key"><i class="after"></i>Reading a sample and making one frame first</span></caption>
+            <caption>Seconds until all 253 videos (17 GB) have a first thumbnail, read one at a time. Each time is the sum of its measured steps.<br><span class="bars-key"><i></i>Reading the whole file and making the full film strip first</span> <span class="bars-key"><i class="after"></i>Reading a sample and making one frame first</span></caption>
             <tr><th scope="row">Hard drive</th><td><span style="--w:100.0%"><i></i><b>314 s</b></span><span style="--w:14.6%"><i></i><b>45.9 s</b></span></td></tr>
             <tr><th scope="row">NVMe drive</th><td><span style="--w:63.1%"><i></i><b>198 s</b></span><span style="--w:12.1%"><i></i><b>38.1 s</b></span></td></tr>
         </table>
-        <p>BLAKE3 was chosen over SHA-256 after measuring both on one core: 5.9 GB a second against 2.2. The cost of sampling is some repeated work on each big video.</p>
+        <p class="measured">BLAKE3 was chosen over SHA-256 after measuring both: 5.9 GB a second against 2.2 on one core.</p>
 
-        <h2 id="processing">Processing</h2>
-        <h3>How it works today</h3>
-        <p>Workers are separate processes, one per physical processor core, plus one extra for short work when long reads hold all the others. They're started when there is work and stopped after 30 idle seconds. Each drive has a limit on how many of its files are read at once, set by the kind of drive. A scheduler in the server process picks the next file. Every waiting file has a place in this order, and the order changes as the owner browses.</p>
-        <div class="panel" id="queue-model">
-            <div class="cosmic-controls">
-                <button type="button" id="queue-pause">Start reading</button>
-                <button type="button" id="queue-open">Open a video in the viewer</button>
-                <button type="button" id="queue-scroll">Scroll to another screen</button>
-                <button type="button" id="queue-add">Add 12 files</button>
-                <button type="button" id="queue-again">Start again</button>
-            </div>
-            <p id="queue-status" class="panel-status" aria-live="polite"></p>
-            <p class="queue-label">One hard drive, four files at a time</p>
-            <div class="queue-slots"></div>
-            <p class="queue-label">Waiting, in the order they'll be taken</p>
-            <ol>
-                <li>The file open in the viewer, all its work</li>
-                <li>On screen, first thumbnails</li>
-                <li>In the open folder, first thumbnails</li>
-                <li>On screen, full reads of big videos</li>
-                <li>Everything else, first thumbnails</li>
-                <li>In the open folder, full reads of big videos</li>
-                <li>Everything else, full reads of big videos</li>
-            </ol>
-            <p class="panel-note"><span class="queue-files"><i>7</i></span> waits for its first thumbnail. <span class="queue-files"><i class="long">8</i></span> is a big video that has its thumbnail and waits for its full read. Every fourth file is a big video. This is a simplified model: reads are slowed down, and full reads are shortened.</p>
-        </div>
+        <h3 id="processing">Processing</h3>
+        <p class="idea">Hours of background work, ordered so that whatever is on screen comes first.</p>
+        <p class="terms"><b>Concepts</b><span>Priority scheduling</span><span>Shortest job first</span><span>Head-of-line blocking</span><span>Admission control</span><span>Durable and ephemeral state</span></p>
+        <p>Every waiting file has a place in the order, and the order follows the screen. Start the model, then open a video or scroll, and watch which files are read next.</p>
+        <div class="panel" id="queue-model"><p class="panel-note">This model needs JavaScript.</p></div>
         <ul>
-            <li><strong>Importance and length are ranked together.</strong> On a hard drive, one full video read took as long as 13 short jobs: 2.4 seconds against 0.18.</li>
-            <li><strong>Long reads may fill every place on a drive but one.</strong> A folder that was just opened never waits behind a row of large videos.</li>
-            <li><strong>One function decides whether a job may start.</strong> It's given what is running and answers yes or no, which makes it easy to test. Randomised tests check that no drive goes over its limit, that no worker sits idle while a job could start, and that no job starts twice.</li>
-            <li><strong>Jobs are rows in the database.</strong> A restart carries on with whatever was still waiting.</li>
+            <li><strong>Short work goes before long work.</strong> On a hard drive, one full video read took as long as 13 thumbnails: 2.4 seconds against 0.18. So importance and length are ranked together.</li>
+            <li><strong>Long reads can't hold every place.</strong> They may fill all of a drive's places but one, so a folder that was just opened never queues behind a row of large videos.</li>
+            <li><strong>One function admits jobs.</strong> It is given what is running and answers yes or no. Randomised tests check that no drive goes over its limit, no worker idles while a job could start, and no job starts twice.</li>
         </ul>
 
-        <h3 id="slots">Why four files at once on a hard drive</h3>
-        <p>The first version read two files at once from every drive. I proposed a limit by kind of drive, and shaped the benchmark that set it: whole jobs run 1, 2, 4, 8 and 15 at a time, on a USB hard drive and on an NVMe drive, with the system's file cache emptied first. Move the slider, or click the chart, to see what each level did.</p>
-        <div class="panel" id="slots-demo">
-            <div class="cosmic-controls">
-                <label><input type="radio" name="slots-drive" value="hdd" checked> USB hard drive</label>
-                <label><input type="radio" name="slots-drive" value="nvme"> NVMe drive</label>
-                <span class="slots-range"><label for="slots-level">Files at once:</label> <input type="range" id="slots-level" min="0" max="4" value="2" step="1"> <strong id="slots-count">4</strong></span>
-            </div>
-            <p class="queue-label">Images finished each second <span class="slots-key"><i class="nvme"></i>NVMe drive <i class="hdd"></i>USB hard drive <i class="ring"></i>the limit Cosmic uses</span></p>
-            <div id="slots-chart"></div>
-            <p id="slots-verdict" class="panel-status" aria-live="polite"></p>
-            <div class="table-scroll">
-            <table id="slots-data">
-                <caption>The measurement: 3,296 images from a real library, 659 at each level, on an 8-core processor.</caption>
-                <tr><th scope="col">Files at once</th><th scope="col">Hard drive, images a second</th><th scope="col">Hard drive, ms for one</th><th scope="col">NVMe, images a second</th><th scope="col">NVMe, ms for one</th></tr>
-                <tr><td>1</td><td>14.3</td><td>46</td><td>21.2</td><td>31</td></tr>
-                <tr><td>2</td><td>25.4</td><td>52</td><td>41.2</td><td>30</td></tr>
-                <tr><td>4</td><td>37.9</td><td>75</td><td>83.8</td><td>29</td></tr>
-                <tr><td>8</td><td>39.8</td><td>111</td><td>148.8</td><td>33</td></tr>
-                <tr><td>15</td><td>40.6</td><td>245</td><td>144.5</td><td>61</td></tr>
-            </table>
-            </div>
-        </div>
-        <p>The hard drive is limited by its head: past four at once it spends its time seeking. The NVMe drive is limited by the processor, so it scales until every core is busy and no further. Cosmic detects each drive's type and gives a hard drive 4 places and an SSD one per core. The old limit of two reached about two thirds of what the hard drive can do, and little more than a quarter of what the NVMe drive can.</p>
-        <p>Two things in that write-up matter as much as the result. A first run levelled off at exactly four, which turned out to be the size of Node's own thread pool, and it was thrown away. Later a fault was found in the step that empties the file cache, and the whole measurement was run again on a real library. It pointed to the same limits.</p>
-
-        <h3 id="queue">How it got here</h3>
-        <ul>
-            <li><strong>The first queue kept every job's priority in the database.</strong> Each time a tab reported what was on its screen, the server rewrote priorities. With two tabs open on a real library, one report could rewrite 59,764 rows. Old priorities could also survive a restart.</li>
-            <li><strong>I proposed splitting the queue by how long each fact is true.</strong> That a file still has to be read must survive a restart, so it stays in the database. What a tab is showing is true only while the tab is open, so it's held in memory and goes when the tab does. A scroll now writes nothing.</li>
-            <li><strong>The order itself was reworked too.</strong> A guard that kept low-priority work from waiting forever was built first. Ranking importance and length together made it unnecessary, and it was removed.</li>
-            <li><strong>One fix was replaced before it was committed.</strong> It passed every test. I asked for a second look, and a simulation showed it could stop a drive's long reads completely. I replaced the design.</li>
-        </ul>
-        <h3>What was measured</h3>
+        <h4 id="queue">The redesign: what belongs in the database</h4>
+        <p>Version 1 stored every job's priority in the database. Each time a tab reported its screen, the server rewrote priorities: up to 59,764 rows for one report on a real library. I proposed splitting the queue by how long each fact is true. A job must survive a restart, so it stays in the database. What a tab shows is true only while the tab is open, so it lives in memory.</p>
+        <p class="chart-title">Measured: what the server writes while tabs scroll</p>
+        <p>Five ways of using the app for a minute, before the redesign and after it.</p>
         <table class="bars">
             <caption>Written by the server in 60 seconds, in a library of 56,556 files (479 GB) on a hard drive.<br><span class="bars-key"><i></i>Before</span> <span class="bars-key"><i class="after"></i>After</span></caption>
             <tr><th scope="row">Two tabs scrolling at once</th><td><span style="--w:100.0%"><i></i><b>229 MB</b></span><span style="--w:28.2%"><i></i><b>64.6 MB</b></span></td></tr>
@@ -231,147 +163,96 @@ image: /projects/cosmic/img/share.jpg
             <tr><th scope="row">Scrolling one big folder</th><td><span style="--w:35.0%"><i></i><b>80.2 MB</b></span><span style="--w:28.9%"><i></i><b>66.2 MB</b></span></td></tr>
             <tr><th scope="row">Changing the sort order</th><td><span style="--w:13.2%"><i></i><b>30.3 MB</b></span><span style="--w:21.7%"><i></i><b>49.7 MB</b></span></td></tr>
         </table>
-        <p>This counts everything the server process writes, almost all of it to disk. In the test that scrolls the largest folder and its subfolders, the server's delay at the 99th percentile went from 33 ms to 24 ms, and handling one screen report from 16.6 ms to 0.3 ms. Changing the sort order wrote more, because it got much more done in the same minute.</p>
-        <p>The limits are in the write-up too. On an NVMe drive the server's delay stayed level, and so did the amounts written in most tests. On the hard drive, pictures didn't appear any sooner. What went away is wasted work.</p>
-        <p>One number then got worse. Scrolling steadily through one big folder showed 8 to 12% fewer pictures in time. The write-up offered a likely reason, and I asked for the real one. It was in another feature: to reject unknown files early, Cosmic had begun reading the first 4 KB of every file separately. That made each full read about 3 ms longer, and at the drive's limit that was enough. I proposed checking the bytes already being read, which kept most of the feature at no extra cost.</p>
+        <p class="measured">In the same test, the server's delay at the 99th percentile went from 33 ms to 24 ms, and one screen report from 16.6 ms to 0.3 ms. On an NVMe drive the delay stayed level, and on the hard drive pictures didn't appear sooner. What went away is wasted work.</p>
 
-        <h2 id="failures">Failures</h2>
-        <h3>How it works today</h3>
-        <p>Real collections hold broken files, and real drives get unplugged. What a retry can achieve depends on the cause, so each cause has one rule. A file that fails is recorded with its cause and the decoder's own message, and shows in the grid as a broken file that says why.</p>
-        <div class="diagram" id="failure-diagram">
-            <div class="diagram-map">
-                <div class="diagram-box" data-box="queue" style="grid-area: 1 / 1"><strong>Waiting jobs</strong><small>saved in the catalog</small></div>
-                <div class="diagram-box" data-box="worker" style="grid-area: 1 / 2"><strong>Worker</strong><small>reads one file</small></div>
-                <div class="diagram-box" data-box="drive" style="grid-area: 2 / 2"><strong>Drive</strong><small>or network share</small></div>
-                <div class="diagram-box" data-box="tile" style="grid-area: 2 / 1"><strong>Broken file</strong><small>shown with its cause</small></div>
-            </div>
-            <div class="diagram-flows">
-                <h4>The worker crashes</h4>
-                <ol data-flow="The worker crashes">
-                    <li data-from="worker" data-to="queue">The worker's process dies. The server carries on, and the job goes back to waiting, marked as crashed.</li>
-                    <li data-from="queue" data-to="worker">It's tried once more with nothing else running. The first crash may only have been a shortage of memory.</li>
-                    <li data-from="worker" data-to="tile">If it crashes alone too, the file is the cause. It's reported, and never tried again on its own.</li>
-                </ol>
-                <h4>The disk gives an error</h4>
-                <ol data-flow="The disk gives an error">
-                    <li data-from="drive" data-to="worker" data-lost>A read fails.</li>
-                    <li data-from="worker" data-to="queue">The job waits 30 seconds, because drives and network shares often recover.</li>
-                    <li data-from="queue" data-to="worker">It's tried again. After another error it waits 2 minutes, and then 10.</li>
-                    <li data-from="worker" data-to="tile">If it still fails, it's reported as a disk error, with a button to retry.</li>
-                </ol>
-                <h4>The drive is unplugged</h4>
-                <ol data-flow="The drive is unplugged">
-                    <li data-from="drive" data-to="worker" data-lost>The folder can't be reached any more.</li>
-                    <li data-from="worker" data-to="queue">Nothing is wrong with the file, so the job simply keeps waiting.</li>
-                    <li data-from="queue" data-to="drive">The folder is checked again every minute.</li>
-                    <li data-from="queue" data-to="worker">Once the drive is back, the work carries on.</li>
-                </ol>
-                <h4>The file is damaged</h4>
-                <ol data-flow="The file is damaged">
-                    <li data-from="drive" data-to="worker">The file is read without trouble, but no decoder can make a picture of it.</li>
-                    <li data-from="worker" data-to="tile">It's reported at once, with the decoder's own message. The same bytes would give the same answer, so there is no retry.</li>
-                </ol>
-                <h4>The worker goes silent</h4>
-                <ol data-flow="The worker goes silent">
-                    <li data-from="worker" data-to="queue" data-lost>Nothing has been heard from the worker for 6 minutes.</li>
-                    <li data-from="worker" data-to="tile">The worker is stopped and the file is reported. A second try could hold one of the drive's places for as long again.</li>
-                </ol>
-                <h4>The file changes while it's read</h4>
-                <ol data-flow="The file changes while it's read">
-                    <li data-from="drive" data-to="worker">The file isn't the one the job was made for any more.</li>
-                    <li data-from="worker" data-to="queue">The result is dropped, because it describes a file that no longer exists.</li>
-                    <li data-from="queue" data-to="worker">The new version is read.</li>
-                </ol>
-            </div>
+        <h4 id="slots">The limit per drive, measured</h4>
+        <p>Version 1 read two files at once from every drive. I proposed a limit by kind of drive and shaped the benchmark that set it: 3,296 images from a real library, read 1 to 15 at a time. Move the slider, or click the chart.</p>
+        <div class="panel" id="slots-demo">
+            <div class="cosmic-controls"><span class="slots-range"><label for="slots-level">Files read at once:</label> <input type="range" id="slots-level" min="0" max="4" value="0" step="1"> <strong id="slots-count">1</strong></span></div>
+            <p class="queue-label">Images finished each second <span class="slots-key"><i class="nvme"></i>NVMe drive <i class="hdd"></i>hard drive <i class="ring"></i>the limit Cosmic uses</span></p>
+            <div id="slots-chart"></div>
+            <ul id="slots-facts"></ul>
         </div>
-        <h3>How it got here</h3>
+        <p>A first run levelled off at exactly four on its own, which turned out to be Node's thread pool, and was thrown away.</p>
+
+        <h3 id="failures">Failures</h3>
+        <p class="idea">What a retry can achieve depends on why the first try failed.</p>
+        <p class="terms"><b>Concepts</b><span>Failure classification</span><span>Retry with backoff</span><span>Poison messages</span><span>Timeouts</span></p>
+        <p>The first proposal was three retries for everything. I asked why three, and whether each cause could have its own rule. This is the whole flowchart: pick a cause and follow it.</p>
+        <div class="panel" id="retry-demo"><p class="panel-note">This model needs JavaScript.</p></div>
         <ul>
-            <li><strong>The first proposal was three retries.</strong> I asked why three, and whether each cause could have a rule of its own. Trying a damaged file again gives the same answer, and giving up on an unplugged drive is wrong.</li>
-            <li><strong>Two crash rules were turned down.</strong> Running the first retry beside other jobs would let a broken file crash three workers instead of two. Never running a retry alone would let other jobs use up the memory again, and a good file would be marked as broken.</li>
-            <li><strong>An early design kept failures in two tables.</strong> I asked for one place to keep them. Files that fail processing now go in one table, read through one view, so every screen agrees on what "this file failed" means.</li>
-            <li><strong>A large file that isn't media is no longer read to the end.</strong> A broken 2 GB download would have cost about 12 seconds of reading on a hard drive, for a hash that nothing stored.</li>
+            <li><strong>A file that crashes a worker is a poison message.</strong> It gets one more try with nothing else running, then it's set aside, so it can't keep taking workers down.</li>
+            <li><strong>Every failed file stays visible.</strong> It shows in the grid with its cause, and the decoder's own message if there is one.</li>
+            <li><strong>One table holds them.</strong> An early design had two. I asked for one place, read through one view, so every screen agrees on what "failed" means.</li>
         </ul>
 
-        <h2 id="live">Live updates</h2>
-        <h3>How it works today</h3>
-        <p>A tab and the server talk over two channels. HTTP carries every read and every change, because each needs an answer. A live socket carries pushes, the messages the server sends without being asked. Seven rules say what goes where.</p>
-        <ol>
-            <li>Reads go over HTTP. Each gets an answer or an error, and can be cached and safely retried.</li>
-            <li>Changes go over HTTP, and the answer tells the tab that asked.</li>
-            <li>Other tabs hear about changes over the socket. A push is never the only way to get something.</li>
-            <li>Over the socket, a tab sends only what is true while it's open, such as what's on its screen.</li>
-            <li>When a tab changes what it listens to, it gets the current state.</li>
-            <li>After a reconnect, a tab reads again.</li>
-            <li>Anything big goes over HTTP.</li>
-        </ol>
-        <div class="diagram" id="live-diagram">
-            <div class="diagram-map">
-                <div class="diagram-box" data-box="a" style="grid-area: 1 / 1"><strong>Tab A</strong><small>on the computer</small></div>
-                <div class="diagram-box" data-box="server" style="grid-area: 1 / 2"><strong>Server</strong><small>holds the truth</small></div>
-                <div class="diagram-box" data-box="b" style="grid-area: 1 / 3"><strong>Tab B</strong><small>on a phone</small></div>
+        <h3 id="live">Live updates</h3>
+        <p class="idea">A lost message must never leave a screen wrong.</p>
+        <p class="terms"><b>Concepts</b><span>Cache invalidation</span><span>Level-triggered signals</span><span>Event-carried state</span><span>Resync on reconnect</span><span>Heartbeats</span><span>Throttling</span></p>
+        <p>HTTP carries every read and every change, because each needs an answer. A live socket carries pushes. A push either says "read this again" or carries the whole new state, so missing one costs nothing. Pick a scenario and step through it.</p>
+        <div class="panel" id="signal-demo">
+            <p class="panel-status" id="signal-log" aria-live="polite"></p>
+            <div class="signal-stage">
+                <div class="signal-node" data-node="a"><svg class="ico"><use href="#i-browser"/></svg><strong>Tab A</strong><ul></ul><small></small></div>
+                <div class="signal-lanes" data-lanes="a"><span data-lane="http">HTTP</span><span data-lane="socket">socket</span></div>
+                <div class="signal-node" data-node="server"><svg class="ico"><use href="#i-api"/></svg><strong>Server</strong><ul></ul><small>holds the truth</small></div>
+                <div class="signal-lanes" data-lanes="b"><span data-lane="http">HTTP</span><span data-lane="socket">socket</span></div>
+                <div class="signal-node" data-node="b"><svg class="ico"><use href="#i-phone"/></svg><strong>Tab B</strong><ul></ul><small></small></div>
             </div>
-            <div class="diagram-flows">
-                <h4>Tab A adds a folder</h4>
-                <ol data-flow="Tab A adds a folder">
-                    <li data-from="a" data-to="server">HTTP: Tab A asks the server to add a folder. Every change goes over HTTP, because it needs an answer or an error.</li>
-                    <li data-from="server" data-to="a">HTTP: the answer comes back to the tab that asked.</li>
-                    <li data-from="server" data-to="b">Socket: Tab B is told that the folders changed. The message only says "read this again".</li>
-                    <li data-from="b" data-to="server">HTTP: Tab B asks for the list of folders.</li>
-                    <li data-from="server" data-to="b">HTTP: now both tabs show the same thing.</li>
-                </ol>
-                <h4>A phone loses its connection</h4>
-                <ol data-flow="A phone loses its connection">
-                    <li data-from="server" data-to="b" data-lost>Socket: a message is sent while the phone changes networks. It never arrives, and nobody is told.</li>
-                    <li data-from="server" data-to="b" data-lost>The server sends a small heartbeat every 15 seconds. After 35 seconds of silence, the tab knows its connection is dead.</li>
-                    <li data-from="b" data-to="server">Socket: it connects again and reports what's on its screen.</li>
-                    <li data-from="b" data-to="server">HTTP: it reads what it shows again. Missed messages aren't replayed, because only the latest state matters.</li>
-                    <li data-from="server" data-to="b">HTTP: the tab is right again, whatever it missed.</li>
-                </ol>
-                <h4>An old answer arrives late</h4>
-                <ol data-flow="An old answer arrives late">
-                    <li data-from="a" data-to="server">HTTP: Tab A asks for a picture's details. The answer is slow to come back.</li>
-                    <li data-from="server" data-to="a">Socket: meanwhile the thumbnail is finished, and the new details are pushed.</li>
-                    <li data-from="server" data-to="a">HTTP: the older answer arrives last. Each carries a number that says when it was made, so the tab keeps the newer one.</li>
-                </ol>
-            </div>
+            <p class="panel-note signal-key"><i class="fresh"></i>up to date <i class="stale"></i>out of date <i class="fetching"></i>being read. Each tab keeps a copy of what it shows, with a version.</p>
         </div>
-        <h3 id="throttle">Signals that never stop</h3>
-        <p>Scrolling fires an event many times a second, and the server needs to know what's on screen while the scrolling goes on. So the report is throttled: one goes out at once, then at most one every 150 ms, and a last one where the scrolling stops. Scroll this box to see how few messages that takes.</p>
-        <div class="panel" id="throttle-demo">
-            <div class="throttle-box" tabindex="0" role="group" aria-label="A box to scroll"><div></div></div>
+        <ul>
+            <li><strong>Rules before fixes.</strong> Two bugs started this: pictures stuck as "loading", and files waiting in the wrong queue. I asked for the rules they broke before any patch. Seven rules came out, backed by fifteen guidelines with published sources.</li>
+            <li><strong>Reconnect means read again.</strong> Nothing is replayed. A tab that was away reads what it shows, and is right whatever it missed.</li>
+            <li><strong>Newer wins.</strong> A picture's details carry a counter, so a slow old answer can't overwrite a newer push.</li>
+            <li><strong>The rules stopped a later design.</strong> It sent the grid's updates over the socket alone. I saw that it broke two rules, and it was withdrawn.</li>
+        </ul>
+        <h3 id="pacing">Pacing and limits</h3>
+        <p class="idea">How often anything may happen, decided once and written down.</p>
+        <p class="terms"><b>Concepts</b><span>Rate limiting</span><span>Backpressure</span><span>Fair sharing</span><span>Throttling and debouncing</span></p>
+        <ul>
+            <li><strong>It began as an audit.</strong> Every event handler, request and push was checked for whether a throttle, a debounce or a limit would help, and the verdict was recorded either way. It found that the server limited what it sent, and nothing that a client asked for.</li>
+            <li><strong>One policy came out of it.</strong> Each rule carries the grade of its best evidence: a standard, research, a vendor's guidance, an established product's default, a measurement, or the project's own choice.</li>
+            <li><strong>Requests are limited.</strong> An address that isn't signed in gets 1,000 a minute. Signed-in sessions take turns on the server's thread, and a refused request is told when to try again.</li>
+            <li><strong>Connections are capped.</strong> 256 from other devices in all, and 64 from one address. The owner's own computer isn't counted, so other devices can't shut it out.</li>
+            <li><strong>A slow tab can't fill the server's memory.</strong> What it hasn't received yet is bounded.</li>
+            <li><strong>Signals that never stop are throttled.</strong> The grid below shows why a debounce, the first version, was the wrong tool.</li>
+        </ul>
+
+        <h3 id="browsing">Browsing</h3>
+        <p class="idea">A folder of 50,000 pictures, and about a hundred boxes in the page.</p>
+        <p class="terms"><b>Concepts</b><span>List virtualization</span><span>Object pooling</span><span>Frame budget</span></p>
+        <p>The grid knows the whole layout but draws only what is near the screen. It reuses the boxes that scroll away, and tells the server what is on screen while the scrolling goes on. This canvas shows more than the screen, so the boxes that exist can be seen. Start it, then turn reuse off, or switch to a debounce.</p>
+        <div class="panel" id="grid-demo">
+            <div class="cosmic-controls">
+                <button type="button" class="primary" data-do="start">Start scrolling</button>
+                <button type="button" data-do="restart">Restart</button>
+                <label class="check"><input type="checkbox" id="grid-reuse" checked> Reuse boxes</label>
+            </div>
+            <div class="cosmic-controls" role="radiogroup" aria-label="How the screen is reported to the server">
+                <label><input type="radio" name="grid-report" value="throttle" checked> Report while scrolling (throttle)</label>
+                <label><input type="radio" name="grid-report" value="debounce"> Report after scrolling stops (debounce)</label>
+            </div>
+            <p class="panel-status" id="grid-status" aria-live="polite"></p>
+            <div class="grid-stage" tabindex="0" role="group" aria-label="A folder of 50,000 pictures, seen from further back than the screen. Scroll it.">
+                <div class="grid-overlay"><div class="grid-margin"><span>boxes exist inside this frame</span></div><div class="grid-screen"><span>the screen</span></div></div>
+                <div class="grid-sheet"></div>
+            </div>
             <div class="throttle-strips">
-                <span>Scroll events: <strong id="throttle-events">0</strong></span><canvas data-strip="events" aria-hidden="true"></canvas>
-                <span>Reports sent: <strong id="throttle-sent">0</strong></span><canvas data-strip="sent" aria-hidden="true"></canvas>
+                <span>Scroll events: <strong id="grid-events">0</strong></span><canvas data-strip="events" aria-hidden="true"></canvas>
+                <span>Reports to the server: <strong id="grid-reports">0</strong></span><canvas data-strip="reports" aria-hidden="true"></canvas>
             </div>
-            <p class="panel-note">Each mark is one event or one report, over the last four seconds.</p>
+            <p class="panel-status">Pictures in the folder: <strong>50,000</strong>. Boxes in the page: <strong id="grid-boxes">0</strong>. Made: <strong id="grid-made">0</strong>. Reused: <strong id="grid-reused">0</strong>.</p>
+            <p class="panel-note">A coloured box has its picture, and a grey one is still a placeholder. A faint box outside the dashed frame is parked, waiting to be reused. Each mark on a strip is one event or one report, over the last four seconds.</p>
         </div>
-        <h3>How it got here</h3>
         <ul>
-            <li><strong>It began with two bugs.</strong> Some pictures kept showing as loading after their thumbnail was ready, and some files on screen waited in the wrong queue. Each could have been patched. But nothing said what should travel over which channel, or what happens when a message is lost, so I asked for the rules first.</li>
-            <li><strong>The rules were checked against published practice.</strong> Fifteen guidelines stand behind the seven rules, each with its source, and three exceptions are written down with their reasons. The app's server data was then moved to a query cache that follows them.</li>
-            <li><strong>The screen report was a debounce at first.</strong> It restarted on every scroll frame, so nothing was sent while scrolling, which is exactly when it matters. It became the throttle above.</li>
-            <li><strong>The rules stopped a later design.</strong> It would have sent the grid's updates over the socket alone. I saw that it broke two of the rules, and it was withdrawn.</li>
-            <li><strong>Every signal was then audited.</strong> Each event handler, request and push was checked for whether a throttle or a debounce would help, and the verdict was recorded either way. The audit also found that the server doesn't yet limit what a single client can ask of it. Those limits are planned.</li>
+            <li><strong>One request gives every shape.</strong> The grid lays out 100,000 pictures in 2 to 4 ms, so a jump to anywhere lands at once. Once a folder has been read, the scrollbar is exact.</li>
+            <li><strong>Each fix that was kept was measured on a real phone,</strong> in pairs of runs with and without it. Of more than twenty considered, six were kept. Those that were built and didn't help were removed.</li>
+            <li><strong>One of the largest gains came from a trace.</strong> Reusing boxes first measured worse. I asked why before dropping it: every loading picture held a hidden spinning ring, and its animation gave each a drawing layer of its own.</li>
+            <li><strong>Thumbnails are 400 pixels.</strong> Four sizes were tested by scrolling the real grid. All passed, and the largest cost 64% more storage.</li>
         </ul>
-
-        <h2 id="browsing">Browsing</h2>
-        <h3>How it works today</h3>
-        <p>A folder can hold tens of thousands of pictures. Opening one reads its whole list in one request, as compact arrays with the shape of every picture. The grid works out the complete layout from that, then draws only the pictures on screen and within three quarters of a screen above and below. Names and other details are read only for those.</p>
-        <ul>
-            <li><strong>The scrollbar is exact once a folder has been read,</strong> because every shape is then known. A file not read yet is drawn square, and the picture at the top stays in place when its shape arrives. Laying out 100,000 pictures takes 2 to 4 ms.</li>
-            <li><strong>Boxes are reused.</strong> A picture's box that scrolls away is given a picture that scrolls in, in place of being removed and made again.</li>
-            <li><strong>Everything sits on whole screen pixels.</strong> A measurement showed that the rounding costs nothing, and at normal scaling it keeps edges crisp.</li>
-            <li><strong>Thumbnails are 400 pixels on the short side.</strong> Four sizes from 360 to 560 were tested by scrolling the real grid on a desktop and on an emulated phone. All passed, and the largest would have cost 64% more storage.</li>
-        </ul>
-        <h3 id="scrolling">How it got here</h3>
-        <p>On a mid-range Android phone the grid stuttered, at 18 to 27 frames a second. I didn't want a list of likely improvements applied on faith. Each one was built behind a switch and measured on the phone itself, and every pass with a fix was paired with the same pass without it.</p>
-        <ul>
-            <li><strong>I shaped the test as well as the fixes.</strong> A real phone was needed, because slowing a desktop's processor slows scripts but not drawing. When I asked whether all the lists, sizes and patterns in the test had ever changed a decision, most hadn't, and a run for one fix went from about 27 minutes to 4.</li>
-            <li><strong>Six changes were kept from more than twenty candidates.</strong> One that had been built and measured never helped on the phone, and was removed.</li>
-            <li><strong>One of the largest gains came from asking why.</strong> Reusing boxes should have helped, and at first it measured worse. I didn't want to drop it without knowing the reason, so I asked for a trace of what the browser was doing. Every loading picture held a hidden spinning ring, and its animation gave each one a drawing layer of its own. Running the animation only when the ring shows took dropped frames from 39% to 32% in that round's test.</li>
-            <li><strong>The film look was redesigned.</strong> The perforated bands were first drawn over the picture, as a share of its width, so wide videos got thick bands and tall ones thin. They now sit beside the picture, the same width everywhere, and hide nothing.</li>
-        </ul>
-        <h3>What was measured</h3>
+        <p class="chart-title" id="scrolling">Measured: frames dropped on the phone</p>
+        <p>Five ways of scrolling on a mid-range Android phone, without the first round of fixes and with them.</p>
         <table class="bars">
             <caption>Frames dropped on the phone, 30 pairs of passes.<br><span class="bars-key"><i></i>Without the fixes</span> <span class="bars-key"><i class="after"></i>With them</span></caption>
             <tr><th scope="row">Jumps of ten screens</th><td><span style="--w:84.1%"><i></i><b>84.1%</b></span><span style="--w:55.0%"><i></i><b>55.0%</b></span></td></tr>
@@ -380,63 +261,42 @@ image: /projects/cosmic/img/share.jpg
             <tr><th scope="row">Quick changes of direction</th><td><span style="--w:46.8%"><i></i><b>46.8%</b></span><span style="--w:13.2%"><i></i><b>13.2%</b></span></td></tr>
             <tr><th scope="row">Steady scrolling</th><td><span style="--w:26.5%"><i></i><b>26.5%</b></span><span style="--w:6.1%"><i></i><b>6.1%</b></span></td></tr>
         </table>
-        <p>These passes compare the first round of fixes, off and on. A script moves the page, which is stricter than a finger: by hand, a late frame shows as a late or blank picture. Desktop Chrome went from 29.8% to 6.0% in the same test. Over the whole round the test ran more than 40 times.</p>
+        <p class="measured">A script moves the page, which is stricter than a finger. Desktop Chrome went from 29.8% to 6.0% in the same test. Smooth scrolling on phones is still an open issue.</p>
 
-        <h2 id="access">Access</h2>
+        <h3 id="access">Access</h3>
+        <p class="idea">Reachable from the home network, and only by its owner.</p>
+        <p class="terms"><b>Concepts</b><span>Password hashing</span><span>Attempt throttling</span><span>Least privilege</span></p>
         <ul>
-            <li><strong>A password is needed on every device.</strong> It's stored only as a scrypt hash. After five wrong tries in a row, each further try has to wait, from 30 seconds up to 15 minutes. Tries sent at the same moment can still slip past that, and a fix is in progress.</li>
-            <li><strong>Other devices can be kept out.</strong> Turning off network access makes the server listen to its own computer only. It takes effect at once, without a restart, and closes the connections that are open.</li>
-            <li><strong>Folders are added on the computer itself.</strong> Another device can't browse the computer's disks. It's a capability I don't want to exist, however convenient.</li>
+            <li><strong>A password on every device,</strong> stored only as a scrypt hash. After five wrong tries in a row, each further try waits, from 30 seconds up to 15 minutes.</li>
+            <li><strong>One setting closes the server to the network.</strong> It takes effect at once and drops the open connections.</li>
+            <li><strong>Folders are added on the computer itself.</strong> Another device can't browse its disks. That is a capability I don't want to exist.</li>
         </ul>
 
         <h2 id="measuring">How I measure</h2>
-        <p>A decision that rests on a number gets a benchmark, and the benchmark gets a write-up shaped like a short paper: the question, the hardware and method, the data, the results, the limits and how to repeat it. Each one opens with the decision, for a reader who stops there.</p>
-        <table>
-            <tr><th scope="col">Decision</th><th scope="col">What settled it</th></tr>
-            <tr><td>How many files to read at once from each drive</td><td>One per core on SSDs and 4 on hard drives, from runs at 1 to 15 at once on both</td></tr>
-            <tr><td>Which files get a thumbnail before the full hash</td><td>Videos of 4 MB or more, and not images</td></tr>
-            <tr><td>What a video's first thumbnail costs</td><td>A middle value of 164 ms against 719 ms on a hard drive, and 128 ms against 553 ms on NVMe</td></tr>
-            <tr><td>Whether to hold what tabs show in memory</td><td>Yes: a screen report rewrites no rows and takes under half a millisecond</td></tr>
-            <tr><td>How large a stored thumbnail can be</td><td>400 pixels, with margin for real phones</td></tr>
-            <tr><td>Which changes make a phone scroll smoothly</td><td>Each one measured in pairs on the phone</td></tr>
-            <tr><td>Whether rounding to whole pixels costs anything</td><td>Nothing measurable, so it stays</td></tr>
-            <tr><td>How to measure one job's memory in a reused worker</td><td>Sampling every 10 ms, which came within 12 MB of the exact peak</td></tr>
-        </table>
+        <p class="idea">A number in the code should have a measurement behind it, and a measurement should say where it stops being true.</p>
+        <p class="terms"><b>Concepts</b><span>Tail latency</span><span>Cold and warm cache</span><span>Paired tests</span></p>
         <ul>
-            <li><strong>The "before" run comes first,</strong> and on real hardware: a USB hard drive, an NVMe drive and a mid-range Android phone.</li>
-            <li><strong>The pass rule is set before the deciding run.</strong> For reusing boxes in the grid, I fixed the size of the test and the rule for passing in advance. It passed, with 1.2 to 2.4 points fewer dropped frames over 252 pairs.</li>
-            <li><strong>The limits are written down.</strong> A result that held on one drive and not on the other says so, and a number taken from made-up data is marked as an estimate.</li>
-            <li><strong>The app measures itself.</strong> A recorder built into the app reports frames, what blocked them and what the grid drew, from any device, including a phone. A repeatable scroll test runs on top of it.</li>
-            <li><strong>Nearly 190 tuned numbers are listed in one place,</strong> each with its value and where it's set. About two thirds have a recorded reason. The rest say "no reason recorded", so a guess is never mistaken for a finding. A check fails when a number marked in the code has no entry or doesn't match it.</li>
-            <li><strong>A number needs its cause.</strong> An experiment sorted line art from photographs and scored 99%. That seemed too good, so I asked for examples and looked at the pictures myself. On pictures it hadn't been given labels for, it did no better than chance. The labels came from the folders, so it had learned where each picture came from, not what it showed. I rejected it.</li>
-        </ul>
-
-        <h2 id="cuts">What I turned down</h2>
-        <ul>
-            <li><strong>Rewriting the server in Rust.</strong> It would be faster mainly where the disk and C libraries already set the pace, and slower to develop.</li>
-            <li><strong>Moving the data folder while the app runs.</strong> The app can't tell "move my files" from "my drive letter changed", and guessing wrong is unsafe. It's chosen at the first start.</li>
-            <li><strong>Following links between folders.</strong> Done halfway, it brings loops and duplicates. Cosmic counts links and says it skipped them.</li>
-            <li><strong>A setting for the thumbnail size.</strong> The design kept growing, so I asked for research. It led to one well-chosen size.</li>
-            <li><strong>A cache of screen-sized previews.</strong> It's deferred, because the space it would take for a whole collection hasn't been worked out.</li>
+            <li><strong>"Before" comes first,</strong> on real hardware: a USB hard drive, an NVMe drive and a mid-range Android phone.</li>
+            <li><strong>Eight benchmarks that settled a decision are written up as short papers:</strong> question, setup, data, results, limits and how to repeat it.</li>
+            <li><strong>The pass rule is set before the deciding run.</strong> Reusing boxes had to pass a test fixed in advance. It did, with 1.2 to 2.4 points fewer dropped frames over 252 pairs.</li>
+            <li><strong>Runs that can't be trusted are redone.</strong> One benchmark was run again in full after a fault was found in its cache-clearing step.</li>
+            <li><strong>Over 210 tuned numbers are listed,</strong> each with its value and where it's set. About two thirds have a recorded reason. The rest say "no reason recorded", so a guess is never mistaken for a finding.</li>
+            <li><strong>A number needs its cause.</strong> A classifier scored 99% at telling line art from photographs. I looked at the pictures: it had learned which folder each came from. Rejected.</li>
         </ul>
 
         <h2 id="working">How I work</h2>
-        <p>Every feature starts as a design discussion, and code is written once the design is settled. These are the habits I hold the project to.</p>
+        <p class="idea">I design and decide. AI agents write the code, research the options and automate the measurements.</p>
         <ul>
-            <li><strong>A sound framework before code.</strong> The messaging rules came before the bug fixes, and when the queue became a scheduling problem, I asked for that field's literature.</li>
-            <li><strong>Consistency.</strong> One function admits jobs, one table holds the files that failed, one throttle carries screen reports while scrolling, and names follow a written convention with a glossary.</li>
-            <li><strong>Safety.</strong> Watched folders are read-only, a drive that may be a different one is never scanned without asking, and anything that can't be done safely is left out.</li>
-            <li><strong>Refinement.</strong> Parts are redesigned when a measurement or a bug shows a better shape, and what a better design makes unnecessary is removed.</li>
-        </ul>
-        <p>The AI agents write the code, research the options and automate the measurements. They work inside these rules:</p>
-        <ul>
-            <li><strong>Decisions come before code.</strong> Features start as questions, with the options and what each one costs. I settle them one at a time, and each decision goes into the docs with its reason and date.</li>
-            <li><strong>Parallel work has one owner per piece.</strong> No two agents are given the same files. For one reorganisation of the docs, a coordinating session ran 18 others.</li>
-            <li><strong>Someone else checks.</strong> Audits, research and large changes are reviewed by an agent that didn't produce them and isn't told the author's conclusion. I widened one audit from two features to all 97 commits in between, and two of the fixes it led to were in commits a narrower audit would have skipped.</li>
-            <li><strong>Tests have to prove they can fail.</strong> For the picture viewer, twelve behaviours were broken one at a time. The tests caught eleven, and the twelfth turned out to be protected twice.</li>
-            <li><strong>Agents debug private data with the names replaced.</strong> Commands that touch a real library run inside a filter that replaces file and folder names with stand-ins such as <code>copy-412</code>. An agent can follow one file through the logs without learning its name. The docs also list what the filter can't catch.</li>
+            <li><strong>A sound framework before code.</strong> Rules before bug fixes, and the scheduling literature when the queue became a scheduling problem.</li>
+            <li><strong>Consistency.</strong> One function admits jobs, one table holds the files that failed, one convention names things.</li>
+            <li><strong>Safety.</strong> Read-only folders, and no scan of a drive that may be a different one without asking.</li>
+            <li><strong>Refinement.</strong> Parts are redesigned when a measurement or a bug shows a better shape.</li>
+            <li><strong>Decisions before code.</strong> They go into the docs with their date and, nearly always, their reason.</li>
+            <li><strong>Someone else checks.</strong> Audits, research and large changes are reviewed by an agent that didn't produce them.</li>
+            <li><strong>Tests must prove they can fail.</strong> Critical rules were broken on purpose to see them caught.</li>
+            <li><strong>Private data stays private.</strong> A filter replaces file and folder names with stand-ins before an agent sees them.</li>
         </ul>
         <p><a href="../">Back to Cosmic</a></p>
     </div>
 </article>
-<script src="/projects/cosmic/diagrams.js" defer></script>
+<script src="/projects/cosmic/widgets.js" defer></script>

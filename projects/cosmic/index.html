@@ -5,104 +5,149 @@ description: The product and system design of Cosmic, a self-hosted catalog for 
 image: /projects/cosmic/img/share.jpg
 ---
 <link rel="stylesheet" href="/projects/cosmic/cosmic.css">
+<svg class="icons" aria-hidden="true">
+    <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7v10a2 2 0 0 0 2 2h6"/><circle cx="17" cy="16" r="3"/><path d="m19.2 18.2 2.3 2.3"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.5 4.5l2.5 1.5-2.5 1.5zM4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 11h.01M7 17.5h.01M17 17.5h.01"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+</svg>
 <article id="post-page">
     <div class="content">
+        <nav class="page-index" aria-label="On this page">
+            <ul>
+                <li><a href="#apart">What sets it apart</a></li>
+                <li><a href="#product">Product design</a></li>
+                <li><a href="#system">System design</a></li>
+                <li><a href="#highlights">Highlights</a></li>
+                <li><a href="#working">How I work</a></li>
+                <li><a href="notes/">Engineering notes</a></li>
+            </ul>
+        </nav>
+
         <h1>Cosmic</h1>
-        <p>Cosmic is a self-hosted catalog for very large picture and video collections: tens or hundreds of thousands of files, spread over folders and drives. A server on the owner's computer catalogs the files where they are, and the app opens in any browser on the home network. Today it scans folders, reads and identifies every file in the background, and shows the collection in a grid and a fullscreen viewer.</p>
-        <p>I wrote the product spec, designed the architecture and made the decisions, usually after having the options researched and measured. AI agents wrote nearly all of the code, did the background research and automated the measurements, under my direction. This page is about the design. <a href="notes/">The engineering notes</a> go through it one subsystem at a time.</p>
+        <p>Cosmic is a self-hosted catalog for very large picture and video collections: tens or hundreds of thousands of files, spread over folders and drives. A server on the owner's computer catalogs the files where they are, and the app opens in any browser on the home network.</p>
+        <p>I wrote the product spec, designed the architecture and made the decisions. AI agents wrote nearly all of the code, researched the options and automated the measurements, under my direction.</p>
         <ul>
-            <li><strong>Status:</strong> in active development and not released. The source isn't public yet.</li>
+            <li><strong>Status:</strong> in active development, not released. The source isn't public yet.</li>
             <li><strong>Built with:</strong> TypeScript, Node.js, Fastify, SQLite, WebSockets, FFmpeg, sharp and Vue 3.</li>
-            <li><strong>Being built now:</strong> recognising moved and renamed files, watching folders as they change, and a timeline by date.</li>
-            <li><strong>Planned:</strong> an MCP server, so an AI assistant of the owner's choice can work with the catalog, and optional AI tagging that runs on the owner's own computer.</li>
+            <li><strong>Being built now:</strong> recognising moved files, watching folders live, a timeline.</li>
+            <li><strong>Planned:</strong> an MCP server, so an AI assistant of the owner's choice can work with the catalog, and optional on-device AI tagging.</li>
         </ul>
 
         <img src="img/grid-1800.webp" srcset="img/grid-900.webp 900w, img/grid-1800.webp 1800w" sizes="(min-width: 1000px) 968px, 92vw" alt="Cosmic's grid in a browser: rows of paintings, prints, drawings and ceramics of different shapes, and videos with film perforations along their sides.">
 
-        <h2>What sets it apart</h2>
-        <p>Most apps in this space, such as Eagle and Immich, are built around a library they manage themselves. Cosmic is a catalog first: it leaves every file where it is and treats the folders as read-only. The rest is polish: details that were designed, measured and redone until they were right.</p>
+        <h2 id="apart">What sets it apart</h2>
+        <p class="idea">Most apps of this kind, such as Eagle and Immich, are built around a library they manage. Cosmic leaves every file where it is.</p>
         <div class="tiny">
-            <figure><img src="img/tiny-rows.webp" alt="Pictures of different shapes laid out in rows of equal height." loading="lazy"><figcaption>Three layouts, each keeping every picture's shape. The whole layout is worked out up front, so a jump to anywhere lands at once.</figcaption></figure>
+            <figure><img src="img/tiny-rows.webp" alt="Pictures of different shapes laid out in rows of equal height." loading="lazy"><figcaption>Three layouts that keep every picture's shape, and a jump to anywhere lands at once.</figcaption></figure>
             <figure><img src="img/tiny-hover.webp" alt="A video in the grid with film perforations down both sides and a bar naming its format." loading="lazy"><figcaption>Videos look like film. Moving the pointer across one steps through its frames.</figcaption></figure>
-            <figure><img src="img/tiny-folders.webp" alt="Two folders, each showing one of its pictures as a cover." loading="lazy"><figcaption>A folder gets its cover early: the pictures that will become covers are read before the rest.</figcaption></figure>
+            <figure><img src="img/tiny-folders.webp" alt="Two folders, each showing one of its pictures as a cover." loading="lazy"><figcaption>Folder covers are read early, so a folder is recognisable before the rest of it is.</figcaption></figure>
             <figure><img src="img/tiny-broken.webp" alt="A dark box with a warning icon and the words: Can't determine type." loading="lazy"><figcaption>A file that can't be read still shows up, and says why.</figcaption></figure>
         </div>
-
-        <h2>Product design</h2>
-        <p>The owner of a collection like this has gathered it over years. The file names say little, the same picture exists in several places, and it's far too much to organise by hand. I set most of these principles before any code was written, and they decide what gets built.</p>
         <ul>
-            <li><strong>Catalog files where they are.</strong> In the folders it watches, Cosmic never copies, moves, renames or edits anything, so the folders are the same after trying it as before.</li>
-            <li><strong>Know a picture by its contents, not its path.</strong> Names and folders change, and the picture doesn't. Whatever Cosmic learns belongs to the picture.</li>
-            <li><strong>Local by default, and AI by choice.</strong> AI is off by default. No picture goes to a cloud AI service unless the owner opts in, and the same holds for anything else that leaves the computer. The planned AI features are the owner's to turn on.</li>
-            <li><strong>Every click answers at once.</strong> Its effect shows within a frame, and placeholders stand in for whatever is still loading.</li>
-            <li><strong>Never lose progress.</strong> Work survives a crash or a restart and carries on where it stopped. Only the listing of folders starts over, and that is quick.</li>
-            <li><strong>One bad file never breaks the whole.</strong> It's reported and skipped, and everything else continues.</li>
-            <li><strong>Honest status.</strong> "Still reading" and "nothing found" are different answers, and errors are shown.</li>
+            <li><strong>Browsable while it works.</strong> Whatever is on screen is read first, on every connected device.</li>
+            <li><strong>It knows the physical drive.</strong> Each drive is read at the pace its kind can take.</li>
+            <li><strong>Every device stays in step,</strong> and recovers by itself from a restart or a change of network.</li>
         </ul>
-        <p>Left out on purpose: backing up phones, several user accounts, public sharing and editing pictures.</p>
 
-        <h2>System design</h2>
-        <p>One server process does the deciding, separate worker processes do the heavy and risky work, and the browser draws only what's near the screen. Choose something that happens and step through it.</p>
+        <h2 id="product">Product design</h2>
+        <p class="idea">For one person whose collection is far too large to organise by hand.</p>
+        <ul>
+            <li><strong>Catalog files where they are.</strong> Watched folders are read-only.</li>
+            <li><strong>Know a picture by its contents, not its path.</strong></li>
+            <li><strong>Local by default, AI by choice.</strong> AI is off by default, and anything that leaves the computer is opt-in.</li>
+            <li><strong>Every click answers at once.</strong> Placeholders stand in for what is still loading.</li>
+            <li><strong>Never lose progress.</strong> Work survives a crash or a restart.</li>
+            <li><strong>One bad file never breaks the whole.</strong></li>
+            <li><strong>Honest status.</strong> "Still reading" and "nothing found" are different answers.</li>
+        </ul>
+        <p class="measured">Left out on purpose: backing up phones, several user accounts, public sharing and editing pictures.</p>
+
+        <h2 id="system">System design</h2>
+        <p class="idea">One process decides, a pool of processes does the heavy work, and the browser draws only what's near the screen.</p>
         <div class="diagram" id="system-diagram">
             <div class="diagram-map">
-                <div class="diagram-box" data-box="tab" style="grid-area: 1 / 2"><strong>Browser tab</strong><small>Vue 3, on any device</small></div>
-                <div class="diagram-box" data-box="scanner" style="grid-area: 2 / 1"><strong>Scanner</strong><small>lists folders</small></div>
-                <div class="diagram-box" data-box="scheduler" style="grid-area: 2 / 2"><strong>Scheduler</strong><small>picks what to read</small></div>
-                <div class="diagram-box" data-box="hub" style="grid-area: 2 / 3"><strong>Live hub</strong><small>talks to open tabs</small></div>
-                <div class="diagram-box" data-box="drive" style="grid-area: 3 / 1"><strong>Drives</strong><small>the files, read only</small></div>
-                <div class="diagram-box" data-box="worker" style="grid-area: 3 / 2"><strong>Workers</strong><small>one process per core</small></div>
-                <div class="diagram-box" data-box="catalog" style="grid-area: 3 / 3"><strong>Catalog</strong><small>SQLite</small></div>
+                <div class="diagram-group" style="grid-area: 2 / 1 / 4 / 4"><span>Server process</span></div>
+                <div class="diagram-box" data-box="tab" data-tone="blue" style="grid-area: 1 / 1"><svg class="ico"><use href="#i-browser"/></svg><strong>Tab on the PC</strong><small>the one in use</small></div>
+                <div class="diagram-box" data-box="tab2" data-tone="blue" style="grid-area: 1 / 3"><svg class="ico"><use href="#i-phone"/></svg><strong>Tab on a phone</strong><small>open on the same folder</small></div>
+                <div class="diagram-box" data-box="api" data-tone="blue" style="grid-area: 2 / 1"><svg class="ico"><use href="#i-api"/></svg><strong>HTTP API</strong><small>asks and answers</small></div>
+                <div class="diagram-box" data-box="hub" data-tone="green" style="grid-area: 2 / 3"><svg class="ico"><use href="#i-hub"/></svg><strong>Live hub</strong><small>pushes to tabs</small></div>
+                <div class="diagram-box" data-box="scanner" data-tone="amber" style="grid-area: 3 / 1"><svg class="ico"><use href="#i-scan"/></svg><strong>Scanner</strong><small>lists folders</small></div>
+                <div class="diagram-box" data-box="catalog" data-tone="violet" style="grid-area: 3 / 2"><svg class="ico"><use href="#i-db"/></svg><strong>Catalog</strong><small>SQLite</small></div>
+                <div class="diagram-box" data-box="scheduler" data-tone="orchid" style="grid-area: 3 / 3"><svg class="ico"><use href="#i-queue"/></svg><strong>Scheduler</strong><small>picks what's next</small></div>
+                <div class="diagram-box" data-box="drive" data-tone="grey" style="grid-area: 4 / 1"><svg class="ico"><use href="#i-drive"/></svg><strong>Drives</strong><small>the files, read only</small></div>
+                <div class="diagram-box" data-box="worker" data-tone="orange" style="grid-area: 4 / 2"><svg class="ico"><use href="#i-cpu"/></svg><strong>Workers</strong><small>one process per core</small></div>
             </div>
             <div class="diagram-flows">
                 <h4>A new picture is found</h4>
-                <ol data-flow="A new picture is found">
-                    <li data-from="drive" data-to="scanner">The scanner lists the folder: names, sizes and dates. It doesn't open a single file, so even a large folder is listed quickly.</li>
-                    <li data-from="scanner" data-to="catalog">It records the file, and a job that says the file still has to be read. If the server stops now, the job is still there when it starts again.</li>
-                    <li data-from="hub" data-to="tab">Open tabs are told that the folder has new files, and can show placeholders for them.</li>
-                    <li data-from="scanner" data-to="scheduler">The scheduler learns about the job. It starts the job when a worker and a place on the file's drive are free.</li>
+                <ol data-flow="A new picture is found" data-intro="Step 0: a new file has been copied into a watched folder, and nothing knows about it yet.">
+                    <li data-from="drive" data-to="scanner">The scanner lists the folder: names, sizes and dates. It opens no file, so even a large folder is listed quickly.</li>
+                    <li data-from="scanner" data-to="catalog">It saves the file, and a job that says the file still has to be read. A restart can't lose that job.</li>
+                    <li data-from="catalog" data-to="scheduler">The scheduler takes the job when a worker and a place on the file's drive are free.</li>
                     <li data-from="scheduler" data-to="worker">A worker process gets the job.</li>
-                    <li data-from="drive" data-to="worker">The worker reads the file. From its bytes come the real format, a hash of the contents, the size, the dates and a thumbnail.</li>
+                    <li data-from="drive" data-to="worker">The worker reads the file: its real format, a hash of its contents, its size and dates, and a thumbnail.</li>
                     <li data-from="worker" data-to="scheduler">The result goes back to the server process.</li>
                     <li data-from="scheduler" data-to="catalog">The picture is saved and the job is deleted.</li>
-                    <li data-from="hub" data-to="tab">If the file is on someone's screen, open tabs are told at once and fetch its thumbnail. Other changes are announced in batches, once a second.</li>
+                    <li data-from="scheduler" data-to="hub">The live hub hears that the picture is ready.</li>
+                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the tab on the PC is told, and fetches the thumbnail if it shows the picture.</li>
+                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone is told in the same way. No tab has to ask.</li>
                 </ol>
                 <h4>A folder is opened</h4>
-                <ol data-flow="A folder is opened">
-                    <li data-from="tab" data-to="catalog">The tab asks for the folder's whole list over HTTP: the shape of every picture, as compact arrays.</li>
-                    <li data-from="catalog" data-to="tab">The grid lays out the full page at once from those shapes. A file that hasn't been read yet is drawn square until its shape is known.</li>
-                    <li data-from="tab" data-to="catalog">Names, durations and other details are read only for the pictures near the screen.</li>
-                    <li data-from="tab" data-to="hub">Over the live socket, the tab reports which files are on its screen.</li>
-                    <li data-from="hub" data-to="scheduler">Those files move to the front of the queue.</li>
+                <ol data-flow="A folder is opened" data-intro="Step 0: someone clicks a folder in the tab on the PC.">
+                    <li data-from="tab" data-to="api" data-kind="http">HTTP: the tab asks for the folder's whole list.</li>
+                    <li data-from="api" data-to="catalog">One query reads the shape of every picture in it.</li>
+                    <li data-from="api" data-to="tab" data-kind="http">HTTP: the list comes back as compact arrays, and the grid lays out the whole folder at once.</li>
+                    <li data-from="tab" data-to="hub" data-kind="socket">Socket: the tab reports which files are on its screen.</li>
+                    <li data-from="hub" data-to="scheduler">Those files move to the front of the queue, in memory.</li>
                 </ol>
                 <h4>Someone scrolls</h4>
-                <ol data-flow="Someone scrolls">
-                    <li data-from="tab" data-to="hub">The tab keeps reporting what's on its screen. The reports are throttled: one goes out at once, then at most one every 150 ms, and a last one where the scrolling stops.</li>
-                    <li data-from="hub" data-to="scheduler">The scheduler replaces what it held for that tab, in memory. Nothing is written to the database.</li>
-                    <li data-from="scheduler" data-to="worker">The next free place goes to a file on that screen. Files already being read are finished first.</li>
-                    <li data-from="worker" data-to="scheduler">Each file reports back as soon as its thumbnail is ready.</li>
-                    <li data-from="hub" data-to="tab">The picture replaces its placeholder.</li>
+                <ol data-flow="Someone scrolls" data-intro="Step 0: the folder is open on both devices, and someone starts scrolling on the PC.">
+                    <li data-from="tab" data-to="hub" data-kind="socket">Socket: the tab keeps reporting its screen, throttled to one report every 150 ms.</li>
+                    <li data-from="hub" data-to="scheduler">The scheduler replaces what it held for that tab. Nothing is written to the database.</li>
+                    <li data-from="scheduler" data-to="worker">The next free worker gets a file from that screen.</li>
+                    <li data-from="worker" data-to="scheduler">It reports back as soon as the thumbnail is ready.</li>
+                    <li data-from="scheduler" data-to="hub">The live hub hears about it.</li>
+                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the tab is told, and the picture replaces its placeholder.</li>
+                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone hears it too, so both screens stay the same.</li>
                 </ol>
             </div>
         </div>
-        <p>Each part has its own section in the notes, with how it works today, how it got there and what was measured.</p>
-        <ul>
-            <li><strong><a href="notes/#catalog">The catalog</a></strong> lists folders without opening a file, then identifies each file by a hash of its contents, so two files with the same bytes are one picture.</li>
-            <li><strong><a href="notes/#processing">Processing</a></strong> reads files in worker processes, with a limit per drive that depends on the kind of drive. Its queue was redesigned after measurement, and now follows what is on screen without writing to the database.</li>
-            <li><strong><a href="notes/#failures">Failures</a></strong> have one rule per cause: a crash, a disk error, an unplugged drive and a damaged file are each handled differently.</li>
-            <li><strong><a href="notes/#live">Live updates</a></strong> follow seven written rules for what travels over HTTP and what over a live socket, so a lost message can't leave a tab wrong.</li>
-            <li><strong><a href="notes/#browsing">Browsing</a></strong> lays out a whole folder at once and draws only the pictures near the screen.</li>
-            <li><strong><a href="notes/#access">Access</a></strong> needs a password on every device, and the server can be closed to the network with one setting.</li>
-        </ul>
+        <div class="cards">
+            <a href="notes/#catalog"><strong>Catalog</strong><span>A picture is its contents, not its name.</span><small>Content-addressed storage</small></a>
+            <a href="notes/#processing"><strong>Processing</strong><span>Hours of work, ordered by what's on screen.</span><small>Priority scheduling</small></a>
+            <a href="notes/#failures"><strong>Failures</strong><span>One rule for each cause.</span><small>Retry with backoff</small></a>
+            <a href="notes/#live"><strong>Live updates</strong><span>A lost message can't leave a screen wrong.</span><small>Level-triggered signals</small></a>
+            <a href="notes/#browsing"><strong>Browsing</strong><span>50,000 pictures, about a hundred boxes.</span><small>List virtualization</small></a>
+            <a href="notes/#access">  <strong>Access</strong><span>The home network, and only the owner.</span><small>Least privilege</small></a>
+        </div>
 
-        <h2>Highlights</h2>
-        <h3>Nothing waits</h3>
-        <p>Reading a large collection takes hours of disk and processor time, and the app has to stay quick throughout. The server's main thread only answers requests, talks to the database and decides what runs next. Reading, hashing and decoding run in worker processes at low priority. The reading order follows the screen, as this small model shows: scroll the wall, and wherever it stops is read next. Then choose "First to last" and jump to the other end.</p>
+        <h2 id="highlights">Highlights</h2>
+        <div class="cards">
+            <a href="notes/#processing"><strong>The screen comes first</strong><span>The reading order follows what each tab shows, and short work goes before long.</span><small>Priority scheduling</small></a>
+            <a href="notes/#queue"><strong>Scrolling writes nothing</strong><span>Jobs stay in the database, and what a tab shows lives in memory. A minute of scrolling went from 163 MB written to 56.</span><small>Durable and ephemeral state</small></a>
+            <a href="notes/#blocking"><strong>Nothing blocks</strong><span>One thread takes every request. Background decoding runs in separate processes, so a crash takes one worker, not the server.</span><small>Process isolation</small></a>
+            <a href="notes/#slots"><strong>The main limits are measured</strong><span>Four files at once on a hard drive, one per core on an NVMe drive, from runs at 1 to 15 at once.</span><small>Admission control</small></a>
+            <a href="notes/#live"><strong>Missing a message costs nothing</strong><span>A push says "read again" or carries the whole state, and a reconnect reads again.</span><small>Level-triggered signals</small></a>
+            <a href="notes/#catalog"><strong>Copies are free</strong><span>Files with the same bytes share one record and one thumbnail.</span><small>Content-addressed storage</small></a>
+            <a href="notes/#failures"><strong>A bad file is set aside</strong><span>A file that crashes a worker gets one more try, alone.</span><small>Poison messages</small></a>
+            <a href="notes/#pacing"><strong>One client can't crowd out the others</strong><span>Requests are limited, connections are capped, and signed-in sessions take turns.</span><small>Rate limiting</small></a>
+            <a href="notes/#measuring"><strong>Numbers have reasons</strong><span>Eight benchmarks written up like short papers, and over 210 tuned numbers listed.</span><small>Tail latency</small></a>
+        </div>
+
+        <h3>Try it: the screen comes first</h3>
+        <p>A small model of the reading order. Press Start, scroll the wall, and wherever it stops is read next. Then choose "First to last" and jump to the other end.</p>
         <div class="panel" id="wall-demo">
         <div class="cosmic-controls">
             <label><input type="radio" name="wall-order" id="order-screen" checked> The screen first</label>
             <label><input type="radio" name="wall-order" id="order-added"> First to last</label>
             <button type="button" id="jump">Jump to the other end</button>
-            <button type="button" id="pause">Pause</button>
+            <button type="button" id="pause" class="primary">Start reading</button>
             <button type="button" id="again">Start again</button>
         </div>
         <div class="wall" id="wall" tabindex="0" role="group" aria-label="A wall of 480 files being read. Scroll it with the arrow keys."><div aria-hidden="true"></div></div>
@@ -111,37 +156,20 @@ image: /projects/cosmic/img/share.jpg
         <p class="panel-note">The strip under the wall is the whole wall in small, with this screen outlined.</p>
         </div>
 
-        <h3>Numbers are measured</h3>
-        <p>The aim is that every limit, size and timeout has a measurement behind it. I ask for the "before" run first, on real hardware: a USB hard drive, an NVMe drive and a mid-range Android phone. Each benchmark that settled a decision is <a href="notes/#measuring">written up like a short paper</a>.</p>
+        <h2 id="working">How I work</h2>
+        <p class="idea">Design first. Code is written once the design is settled.</p>
         <ul>
-            <li><strong><a href="notes/#slots">Four files at once on a hard drive, one per processor core on an SSD</a>.</strong> Measured at 1, 2, 4, 8 and 15 at once. On the hard drive, going from 4 to 8 added 5% more files a second and made each file take 48% longer.</li>
-            <li><strong><a href="notes/#queue">Scrolling writes nothing to the database</a>.</strong> In a library of 56,556 files on a hard drive, a minute of scrolling went from 163 MB written to 56 MB.</li>
-            <li><strong><a href="notes/#thumbs">A big video shows a thumbnail before it's read in full</a>.</strong> For 253 videos on a hard drive, the measured steps to every first thumbnail add up to 46 seconds instead of 314, by reading a sample and making one frame first.</li>
-            <li><strong><a href="notes/#scrolling">Scrolling on a phone</a>.</strong> Each fix that was kept was measured in pairs on a real phone. The stress test ran more than 40 times, on the phone and on a desktop, and the phone's dropped frames fell from 61% to 32%.</li>
-            <li><strong><a href="notes/#measuring">Nearly 190 tuned numbers are written down</a>.</strong> Each has its value and where it's set. About two thirds have a recorded reason, and the rest say "no reason recorded".</li>
+            <li><strong>A sound framework before code.</strong> When two live-update bugs turned up, I asked for the rules they broke before any fix.</li>
+            <li><strong>Consistency.</strong> One function decides whether a job may start. One table holds every file that failed.</li>
+            <li><strong>Safety.</strong> Watched folders are read-only, and a drive that may be a different one is never scanned without asking.</li>
+            <li><strong>Refinement.</strong> A fix that passed every test was replaced when a second look showed a flaw.</li>
+            <li><strong>Evidence.</strong> A classifier that scored 99% was rejected after I looked at the pictures it had sorted.</li>
+            <li><strong>AI agents inside those rules.</strong> Decisions before code, one owner per piece of parallel work, and an independent check of audits and large changes.</li>
         </ul>
 
-        <h2>How I work</h2>
-        <p>Every feature starts as a design discussion, and code is written once the design is settled. These are the habits I hold the project to.</p>
-        <ul>
-            <li><strong>A sound framework before code.</strong> When two live-update bugs turned up, I asked for the rules they broke before any fix. When the queue became a scheduling problem, I asked for that field's literature.</li>
-            <li><strong>Consistency.</strong> One function decides whether a job may start. Every file that fails processing is recorded in one table and read through one view. Names follow a written convention with a glossary.</li>
-            <li><strong>Safety.</strong> Watched folders are read-only. A drive that may not be the one Cosmic knows is never scanned without asking. The app lets the data folder be chosen only at first start, because moving it while running can't be done safely.</li>
-            <li><strong>Refinement.</strong> A guard against low-priority work waiting forever was built, then removed when a better reading order made it unnecessary. A fix that passed every test was replaced when a second look showed a flaw.</li>
-            <li><strong>Evidence.</strong> A classifier that scored 99% was rejected after I looked at the pictures it had sorted: it had learned where each picture came from, not what it showed.</li>
-        </ul>
-        <p>The AI agents work inside that:</p>
-        <ul>
-            <li><strong>Decisions come before code.</strong> I settle the options and what each one costs, and the reason goes into the docs.</li>
-            <li><strong>Parallel work has one owner per piece.</strong> Several agents build at once, each on its own copy of the code.</li>
-            <li><strong>Someone else checks.</strong> Audits, research and large changes are checked by an agent that didn't produce them.</li>
-            <li><strong>Tests have to prove they can fail.</strong> There are more than 700, and the critical rules were broken on purpose to see them caught.</li>
-            <li><strong>Private data stays private.</strong> A redaction tool lets agents debug a real library with file and folder names replaced by stand-ins.</li>
-        </ul>
-
-        <p><a href="notes/">Read the engineering notes</a>.</p>
+        <p><a href="notes/">Read the engineering notes</a>, with a model to operate for each subsystem.</p>
         <p><small>The pictures are from the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art Open Access</a> collection, released under Creative Commons Zero.</small></p>
     </div>
 </article>
 <script src="/projects/cosmic/wall.js" defer></script>
-<script src="/projects/cosmic/diagrams.js" defer></script>
+<script src="/projects/cosmic/widgets.js" defer></script>

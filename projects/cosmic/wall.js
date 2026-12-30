@@ -154,7 +154,10 @@
     const finished = readCount === FILES;
     buttons.pause.textContent = finished ? 'All read' : !value ? 'Pause' : clock ? 'Continue' : 'Start reading';
     buttons.pause.disabled = finished;
-    if (!value) resume();
+    if (!value) {
+      buttons.pause.classList.remove('primary');
+      resume();
+    }
   }
 
   function resume() {
@@ -204,7 +207,7 @@
   restart();
   draw();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setPaused(still);
+  setPaused(true); // it waits for its Start button
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     resume();

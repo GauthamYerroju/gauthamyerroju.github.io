@@ -268,7 +268,7 @@ footer {
   gap: 3.4em clamp(1.2em, 9%, 5em);
   margin: 1.4em 0;
 }
-.diagram-map svg {
+.diagram-map > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -713,4 +713,864 @@ span.queue-files {
   #slots-data {
     font-size: 0.75em;
   }
+}
+
+/* Icons: line drawings that take the colour of their text */
+
+svg.icons {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.ico {
+  display: block;
+  width: 1.7em;
+  height: 1.7em;
+  margin: 0 auto 0.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The pinned index beside the text */
+
+.page-index ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85em;
+  line-height: 1.35;
+}
+#post-page .page-index li {
+  margin: 0;
+}
+.page-index ul ul {
+  padding-left: 0.9em;
+  font-size: 1em;
+  border-left: 1px solid var(--c-line);
+  margin: 0.1em 0 0.3em 0.2em;
+}
+#post-page > .content .page-index a {
+  display: block;
+  padding: 0.3em 0;
+  color: var(--c-muted);
+  border: 0;
+}
+#post-page > .content .page-index a:hover {
+  color: var(--c-strong);
+}
+#post-page > .content .page-index a[aria-current] {
+  color: var(--c-accent);
+  font-weight: 700;
+}
+@media (min-width: 1100px) {
+  body {
+    max-width: 1260px;
+  }
+  #post-page > .content {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: 3.5rem;
+  }
+  #post-page > .content > * {
+    grid-column: 2;
+  }
+  #post-page > .content > .page-index {
+    grid-column: 1;
+    grid-row: 1 / span 400;
+    position: sticky;
+    top: 1.2rem;
+    align-self: start;
+    max-height: calc(100vh - 2.4rem);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 1099.98px) {
+  .page-index {
+    margin-bottom: 1em;
+    padding: 0.8em 1em;
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+  }
+  .page-index > ul {
+    columns: 2 10em;
+  }
+}
+
+/* Text made to be skimmed: the idea, the names of the patterns, a few points */
+
+#post-page h3 {
+  margin-top: 1.6em;
+}
+#post-page h2 + h3 {
+  margin-top: 0.6em;
+}
+.idea {
+  font-size: 1.15em;
+  line-height: 1.45;
+  color: var(--c-strong);
+}
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0.6em 0 1em;
+}
+.terms span,
+.cards small {
+  font-size: 0.72rem;
+  line-height: 1.6;
+  padding: 0.1em 0.7em;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  color: var(--c-accent);
+}
+#post-page .points {
+  list-style: none;
+  padding: 0;
+}
+#post-page .points li {
+  margin: 0;
+  padding: 0.45em 0 0.45em 1em;
+  border-left: 2px solid var(--c-line);
+}
+#post-page .points li + li {
+  margin-top: 0.3em;
+}
+.measured {
+  font-size: 0.85em;
+  color: var(--c-muted);
+}
+#post-page details {
+  margin: 1em 0 0;
+}
+#post-page summary {
+  cursor: pointer;
+  font-size: 0.85em;
+  color: var(--c-accent);
+}
+
+/* Cards that lead to a section of the notes */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+  gap: 0.8em;
+  margin: 1.5em 0;
+}
+#post-page > .content .cards a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4em;
+  padding: 0.9em 1em;
+  background: var(--c-raised);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  color: var(--c-ink);
+  font-weight: 400;
+  transition: border-color 0.2s;
+}
+#post-page > .content .cards a:hover {
+  border-color: var(--c-accent);
+  color: var(--c-ink);
+}
+.cards strong {
+  font-size: 1.05em;
+}
+.cards span {
+  font-size: 0.85em;
+  line-height: 1.45;
+  flex: 1;
+}
+
+/* Diagram parts: an icon and a colour for each component, and a frame around a process */
+
+.diagram-box[data-tone='blue'] :is(.ico, strong) { color: #7cb8ea; }
+.diagram-box[data-tone='green'] :is(.ico, strong) { color: #86cf97; }
+.diagram-box[data-tone='amber'] :is(.ico, strong) { color: #e0c35c; }
+.diagram-box[data-tone='violet'] :is(.ico, strong) { color: #b3a6f5; }
+.diagram-box[data-tone='orchid'] :is(.ico, strong) { color: #dda3e4; }
+.diagram-box[data-tone='orange'] :is(.ico, strong) { color: #e3a15e; }
+.diagram-box[data-tone='grey'] :is(.ico, strong) { color: #c3c8d2; }
+.diagram-group {
+  margin: -1.1em -0.7em -0.7em;
+  border: 1px dashed var(--c-line);
+  border-radius: 12px;
+}
+.diagram-group span {
+  position: absolute;
+  margin: -0.75em 0 0 0.8em;
+  padding: 0 0.5em;
+  background: var(--c-sunken);
+  font-size: 0.72em;
+  color: var(--c-muted);
+}
+.diagram-map {
+  --c-http: #7cb8ea;
+  --c-socket: #86cf97;
+}
+.diagram-map line.http { stroke: var(--c-http); }
+.diagram-map line.socket { stroke: var(--c-socket); stroke-dasharray: 2 5; stroke-linecap: round; }
+.diagram-map marker.http { fill: var(--c-http); }
+.diagram-map marker.socket { fill: var(--c-socket); }
+.diagram-map circle.http { fill: var(--c-http); }
+.diagram-map circle.socket { fill: var(--c-socket); }
+
+/* Signalling: two tabs, the server, and the messages between them */
+
+.signal-stage {
+  --c-http: #7cb8ea;
+  --c-socket: #86cf97;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: stretch;
+  margin: 1.2em 0;
+}
+.signal-node {
+  padding: 0.7em 0.6em;
+  background: var(--c-raised);
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  font-size: 0.8em;
+  line-height: 1.4;
+  text-align: center;
+}
+.signal-node.cut {
+  border-color: var(--c-bad);
+  border-style: dashed;
+}
+.signal-node .ico {
+  color: var(--c-muted);
+}
+#post-page .signal-node ul {
+  list-style: none;
+  margin: 0.5em 0;
+  padding: 0;
+  text-align: left;
+  line-height: 1.4;
+}
+#post-page .signal-node li {
+  margin: 0;
+  padding: 0.15em 0;
+  white-space: nowrap;
+}
+.signal-node small {
+  display: block;
+  color: var(--c-muted);
+  line-height: 1.3;
+}
+.signal-node i,
+.signal-key i {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--c-good);
+}
+.signal-key i {
+  margin-left: 0.9em;
+}
+.signal-key i:first-child {
+  margin-left: 0;
+}
+:is(.signal-node, .signal-key) i.stale {
+  background: var(--c-long);
+}
+:is(.signal-node, .signal-key) i.fetching {
+  background: var(--c-http, #7cb8ea);
+}
+.signal-lanes {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6em;
+}
+.signal-lanes span {
+  position: relative;
+  height: 0;
+  border-top: 2px solid var(--c-http);
+  font-size: 0.65em;
+  line-height: 1;
+  color: var(--c-muted);
+  text-align: center;
+  text-indent: 0;
+  padding-top: 0.5em;
+}
+.signal-lanes span[data-lane='socket'] {
+  border-top: 2px dotted var(--c-socket);
+}
+.signal-lanes span i {
+  position: absolute;
+  top: -1px;
+  transform: translate(-50%, -50%);
+  min-width: 0.7em;
+  min-height: 0.7em;
+  padding: 0.25em 0.5em;
+  border-radius: 999px;
+  background: var(--c-http);
+  color: var(--c-sunken);
+  font: 700 1em/1 'Open Sans', sans-serif;
+  white-space: nowrap;
+}
+.signal-lanes span i:empty {
+  padding: 0;
+  opacity: 0.6;
+}
+.signal-lanes span[data-lane='socket'] i {
+  background: var(--c-socket);
+}
+.signal-lanes span i.lost {
+  background: var(--c-bad);
+}
+
+/* Identity: files on one side, the pictures they are on the other */
+
+.identity-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0 2em;
+}
+#post-page :is(.identity-files, .identity-pictures) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85em;
+}
+#post-page :is(.identity-files, .identity-pictures) li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 0.7em;
+  margin: 0;
+  padding: 0.5em 0;
+  border-top: 1px solid var(--c-raised);
+}
+:is(.identity-files, .identity-pictures) li > i {
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 4px;
+}
+:is(.identity-files, .identity-pictures) li > span:first-of-type {
+  flex: 1 1 9em;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:is(.identity-files, .identity-pictures) b {
+  display: block;
+  color: var(--c-strong);
+}
+:is(.identity-files, .identity-pictures) code {
+  margin-right: 0.6em;
+  background: none;
+  color: var(--c-muted);
+}
+.identity-files .cosmic-controls {
+  margin: 0;
+  gap: 0.3em;
+}
+.identity-files .cosmic-controls button {
+  min-height: 2.2em;
+  padding: 0 0.7em;
+}
+
+/* Retry rules: tries, waits and the outcome, in a row */
+
+#post-page .retry-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.6em;
+  list-style: none;
+  margin: 1.2em 0;
+  padding: 0;
+}
+#post-page .retry-line li {
+  position: relative;
+  margin: 0;
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-raised);
+  font-size: 0.8em;
+  line-height: 1.35;
+  max-width: 14em;
+}
+.retry-line li + li::before {
+  content: '';
+  position: absolute;
+  left: -1.3em;
+  top: 50%;
+  width: 0.9em;
+  border-top: 2px solid var(--c-muted);
+}
+.retry-line b {
+  display: block;
+  color: var(--c-strong);
+}
+.retry-line small {
+  color: var(--c-muted);
+}
+#post-page .retry-line .try.bad {
+  border-color: var(--c-bad);
+}
+#post-page .retry-line .try.good,
+#post-page .retry-line .end.good {
+  border-color: var(--c-good);
+}
+#post-page .retry-line .try.alone {
+  border-color: var(--c-accent);
+}
+#post-page .retry-line .wait {
+  border-style: dashed;
+  background: none;
+}
+#post-page .retry-line .end {
+  border-radius: 999px;
+}
+#post-page .retry-line .end.bad {
+  background: var(--c-bad);
+  border-color: var(--c-bad);
+}
+.retry-line .end.bad b {
+  color: var(--c-sunken);
+}
+
+/* Windowing: a tall folder, of which only a few boxes exist */
+
+.window-box {
+  position: relative;
+  height: 15em;
+  overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  scrollbar-color: var(--c-line) transparent;
+}
+.window-box > div {
+  position: relative;
+}
+.window-box i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  color: var(--c-strong);
+  font: 0.65rem/52px 'Open Sans', sans-serif;
+  text-align: center;
+}
+.cosmic-controls label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .signal-stage {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+  }
+  .signal-node {
+    padding: 0.5em 0.3em;
+    font-size: 0.66em;
+  }
+  .signal-lanes span {
+    font-size: 0.55em;
+  }
+  .signal-lanes span i {
+    padding: 0.2em 0.3em;
+  }
+  .identity-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diagram-group {
+    margin: -0.9em -0.4em -0.5em;
+  }
+  .ico {
+    width: 1.4em;
+    height: 1.4em;
+  }
+}
+
+/* Concepts: the names of the patterns a section uses */
+
+.terms {
+  align-items: center;
+}
+.terms b {
+  font-size: 0.8em;
+  color: var(--c-muted);
+  margin-right: 0.3em;
+}
+.terms b::after {
+  content: ':';
+}
+.chart-title {
+  margin-bottom: 0;
+  font-weight: 700;
+  color: var(--c-strong);
+}
+.chart-title + p {
+  margin-top: 0.2em;
+  color: var(--c-muted);
+  font-size: 0.9em;
+}
+
+/* The button that starts a model, until it has been used */
+
+.cosmic-controls button.primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-sunken);
+  font-weight: 700;
+  animation: invite 1.8s ease-in-out infinite;
+}
+@keyframes invite {
+  50% {
+    box-shadow: 0 0 0 6px rgba(221, 163, 228, 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-controls button.primary {
+    animation: none;
+  }
+}
+
+/* Numbered steps, from 0 */
+
+.cosmic-controls .steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  list-style: none;
+  margin: 0 0 0 0.4em;
+  padding: 0;
+  font-size: 1em;
+}
+#post-page .steps li {
+  margin: 0;
+}
+.cosmic-controls .steps button {
+  min-width: 2.6em;
+  padding: 0;
+  border-radius: 999px;
+}
+.cosmic-controls .steps button.done {
+  border-color: var(--c-muted);
+}
+.cosmic-controls .steps button[aria-current] {
+  background: var(--c-strong);
+  border-color: var(--c-strong);
+  color: var(--c-sunken);
+  font-weight: 700;
+}
+
+/* Nothing blocks: clicks, two lanes of work, and answers */
+
+.block-row {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 0.8em;
+  align-items: center;
+  margin: 0.55em 0;
+  font-size: 0.8em;
+  color: var(--c-muted);
+}
+.block-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 1.9em;
+  padding: 0.4em;
+  border: 1px dashed var(--c-line);
+  border-radius: 6px;
+}
+.block-dots i {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: var(--c-muted);
+}
+.block-dots i.good {
+  background: var(--c-good);
+}
+.block-dots i.bad {
+  background: var(--c-bad);
+}
+.block-lane {
+  position: relative;
+  height: 2.3em;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-raised);
+}
+.block-lane.busy {
+  border-color: var(--c-long);
+}
+.block-lane b {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.7em;
+  line-height: 2.3em;
+  font-weight: 400;
+  color: var(--c-strong);
+}
+.block-lane i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--c-long);
+  opacity: 0.5;
+}
+
+/* The reading queue: every file is a tile, and its colour is its state */
+
+.queue-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 3px;
+}
+.queue-tiles i,
+.queue-key i {
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 5px;
+  background: var(--c-raised);
+  color: var(--c-muted);
+  font: 700 0.7rem/2.5em 'Open Sans', sans-serif;
+  text-align: center;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.queue-key i {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.4em 0 1em;
+  vertical-align: -0.15em;
+}
+.queue-key i:first-child {
+  margin-left: 0;
+}
+:is(.queue-tiles, .queue-key) .s-run {
+  box-shadow: 0 0 0 2px var(--c-accent);
+  color: var(--c-strong);
+}
+:is(.queue-tiles, .queue-key) .s-thumb {
+  background: #4a6f8f;
+  color: var(--c-strong);
+}
+:is(.queue-tiles, .queue-key) .s-thumb.video {
+  background: linear-gradient(135deg, #4a6f8f 58%, var(--c-long) 58%);
+}
+:is(.queue-tiles, .queue-key) .s-done {
+  background: #3f7d57;
+  color: var(--c-strong);
+}
+.queue-tiles .on-screen {
+  outline: 2px solid var(--c-strong);
+  outline-offset: 1px;
+}
+.queue-tiles .viewed {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 1px;
+}
+.queue-tiles .video::after {
+  content: ' \25B8';
+}
+
+/* Failures: one flowchart, a branch for each cause */
+
+.flow {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 0.5em 1.4em;
+  align-items: center;
+  margin-top: 1em;
+}
+.flow-start {
+  grid-row: 1 / span 6;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6em;
+  text-align: center;
+}
+.flow-branch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.4em;
+  align-items: center;
+  padding: 0.3em 0 0.3em 0.9em;
+  border-left: 2px solid var(--c-line);
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.flow-branch.picked {
+  opacity: 1;
+  border-left-color: var(--c-accent);
+}
+.flow-start,
+.flow-node,
+.flow-branch .flow-cause {
+  position: relative;
+  font: inherit;
+  font-size: 0.78em;
+  line-height: 1.3;
+  padding: 0.45em 0.75em;
+  color: var(--c-strong);
+  background: var(--c-raised);
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.flow-branch .flow-cause {
+  width: 13em;
+  text-align: left;
+  cursor: pointer;
+}
+.flow-node::before {
+  content: '';
+  position: absolute;
+  left: -1.2em;
+  top: 50%;
+  width: 0.9em;
+  border-top: 2px solid var(--c-muted);
+}
+.flow-node.wait {
+  border-style: dashed;
+}
+.flow-node.end {
+  border-radius: 999px;
+}
+.flow .on {
+  border-color: var(--c-accent);
+}
+.flow .now {
+  box-shadow: 0 0 0 2px var(--c-accent);
+}
+.flow-node.end.bad.on {
+  background: var(--c-bad);
+  border-color: var(--c-bad);
+  color: var(--c-sunken);
+}
+.flow-node.end.good.on {
+  background: var(--c-good);
+  border-color: var(--c-good);
+  color: var(--c-sunken);
+}
+
+/* The grid, seen from further back than the screen */
+
+.grid-stage {
+  position: relative;
+  height: 28em;
+  overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  scrollbar-color: var(--c-line) transparent;
+}
+.grid-overlay {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.grid-overlay > div {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.grid-screen {
+  border: 2px solid var(--c-strong);
+  border-radius: 4px;
+}
+.grid-margin {
+  border: 1px dashed var(--c-muted);
+  border-radius: 4px;
+}
+.grid-overlay span {
+  position: absolute;
+  right: 6px;
+  top: -0.9em;
+  padding: 0 0.5em;
+  background: var(--c-sunken);
+  border-radius: 3px;
+  font-size: 0.65em;
+  line-height: 1.6;
+  color: var(--c-strong);
+}
+.grid-sheet {
+  position: relative;
+  background-image: linear-gradient(var(--c-raised) 1px, transparent 1px), linear-gradient(90deg, var(--c-raised) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.grid-sheet i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  border-radius: 3px;
+  background: #59606b;
+}
+.grid-sheet i.fly {
+  transition: transform 0.25s ease-out;
+}
+.grid-sheet i.parked {
+  opacity: 0.3;
+}
+
+/* Small things */
+
+#post-page #slots-facts {
+  margin: 1em 0 0;
+  font-size: 0.9em;
+}
+:is(.identity-files, .identity-pictures) li.changed {
+  animation: changed 1.2s ease-out;
+}
+@keyframes changed {
+  from {
+    background: rgba(221, 163, 228, 0.3);
+  }
+}
+
+@media (max-width: 600px) {
+  .block-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2em;
+  }
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-start {
+    grid-row: auto;
+  }
+  .flow-branch .flow-cause {
+    width: 100%;
+  }
+  .grid-stage {
+    height: 24em;
+  }
+  .cosmic-controls .steps {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+
+.cosmic-controls label.check {
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font-weight: 400;
 }
