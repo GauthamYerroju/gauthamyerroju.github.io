@@ -9,7 +9,7 @@ image: /projects/cosmic/img/share.jpg
     <div class="content">
         <h1>Cosmic: engineering notes</h1>
         <p>The architecture of Cosmic, one subsystem at a time. Each section says how the part works today, how it got there, and what was measured along the way. For a shorter tour, see <a href="../">the project page</a>.</p>
-        <ul>
+        <ul class="notes-contents">
             <li><a href="#goals">Design goals</a></li>
             <li><a href="#system">How it fits together</a></li>
             <li><a href="#catalog">The catalog</a></li>
@@ -28,7 +28,7 @@ image: /projects/cosmic/img/share.jpg
         <ul>
             <li><strong>A catalog first.</strong> Files are cataloged where they are. In the folders it watches, Cosmic never copies, moves, renames or edits anything.</li>
             <li><strong>Data follows the picture, not the path.</strong> A picture is identified by its contents, so what is known about it doesn't depend on a name or a folder.</li>
-            <li><strong>Local by default, and AI by choice.</strong> By default, no picture goes to a cloud AI service, and anything that leaves the computer is opt-in and shown. Planned: an MCP server, so an AI assistant of the owner's choice can work with the catalog, and optional AI tagging that runs on the owner's own computer.</li>
+            <li><strong>Local by default, and AI by choice.</strong> AI is off by default. No picture goes to a cloud AI service unless the owner opts in, and anything else that leaves the computer is opt-in and shown too. Planned: an MCP server, so an AI assistant of the owner's choice can work with the catalog, and optional AI tagging that runs on the owner's own computer.</li>
             <li><strong>Every interaction answers at once.</strong> A click shows its effect within a frame, and placeholders stand in for whatever is still loading.</li>
             <li><strong>Never lose progress.</strong> Work survives a crash or a restart and carries on where it stopped. Only the listing of folders starts over, and that is quick.</li>
             <li><strong>One bad file never breaks the whole.</strong> It's reported and skipped, and everything else continues.</li>
@@ -82,13 +82,17 @@ image: /projects/cosmic/img/share.jpg
         <h3 id="blocking">Nothing blocks</h3>
         <p>The server process has one main thread, and everything that keeps the app quick goes through it. So it only answers requests, talks to the database and decides what runs next. Reading, hashing and decoding run in worker processes, at below-normal priority, so the app and the rest of the computer stay responsive while a collection is read.</p>
         <p>This page can show why. Both buttons do the same two seconds of arithmetic, once on the page's own thread and once in a worker. The bar is moved by the page's thread.</p>
-        <div id="block-demo">
+        <div class="panel" id="block-demo">
             <div class="cosmic-controls">
                 <button type="button" data-where="page">Work on the page's thread</button>
                 <button type="button" data-where="worker">Work in a worker</button>
             </div>
             <progress max="1" value="0" aria-label="A bar that the page's thread moves"></progress>
-            <p aria-live="polite">Longest pause between two frames: <strong>not measured yet</strong>.</p>
+            <dl class="results" aria-live="polite">
+                <div><dt>On the page's thread</dt><dd data-result="page">not run yet</dd></div>
+                <div><dt>In a worker</dt><dd data-result="worker">not run yet</dd></div>
+            </dl>
+            <p class="panel-note">Each result is the longest pause between two frames of the bar.</p>
         </div>
         <p>The same idea runs through the app. Clicking a screen's icon highlights it at once, and a loading line appears if that screen's code takes more than 100 ms to arrive. How long the server keeps other work waiting is one of the numbers the queue's benchmark reports.</p>
         <h3>Why processes and not threads</h3>
@@ -155,7 +159,7 @@ image: /projects/cosmic/img/share.jpg
         <h2 id="processing">Processing</h2>
         <h3>How it works today</h3>
         <p>Workers are separate processes, one per physical processor core, plus one extra for short work when long reads hold all the others. They're started when there is work and stopped after 30 idle seconds. Each drive has a limit on how many of its files are read at once, set by the kind of drive. A scheduler in the server process picks the next file. Every waiting file has a place in this order, and the order changes as the owner browses.</p>
-        <div id="queue-model">
+        <div class="panel" id="queue-model">
             <div class="cosmic-controls">
                 <button type="button" id="queue-pause">Start reading</button>
                 <button type="button" id="queue-open">Open a video in the viewer</button>
@@ -163,9 +167,10 @@ image: /projects/cosmic/img/share.jpg
                 <button type="button" id="queue-add">Add 12 files</button>
                 <button type="button" id="queue-again">Start again</button>
             </div>
-            <p>One hard drive, four files at a time:</p>
+            <p id="queue-status" class="panel-status" aria-live="polite"></p>
+            <p class="queue-label">One hard drive, four files at a time</p>
             <div class="queue-slots"></div>
-            <p>Waiting, in the order they'll be taken:</p>
+            <p class="queue-label">Waiting, in the order they'll be taken</p>
             <ol>
                 <li>The file open in the viewer, all its work</li>
                 <li>On screen, first thumbnails</li>
@@ -175,7 +180,7 @@ image: /projects/cosmic/img/share.jpg
                 <li>In the open folder, full reads of big videos</li>
                 <li>Everything else, full reads of big videos</li>
             </ol>
-            <p><small>This is a simplified model. Every fourth file is a big video: it gets a thumbnail first, then waits for its full read, shown in orange. Reads are slowed down, and full reads are shortened.</small></p>
+            <p class="panel-note"><span class="queue-files"><i>7</i></span> waits for its first thumbnail. <span class="queue-files"><i class="long">8</i></span> is a big video that has its thumbnail and waits for its full read. Every fourth file is a big video. This is a simplified model: reads are slowed down, and full reads are shortened.</p>
         </div>
         <ul>
             <li><strong>Importance and length are ranked together.</strong> On a hard drive, one full video read took as long as 13 short jobs: 2.4 seconds against 0.18.</li>
@@ -185,18 +190,17 @@ image: /projects/cosmic/img/share.jpg
         </ul>
 
         <h3 id="slots">Why four files at once on a hard drive</h3>
-        <p>The first version read two files at once from every drive. I proposed a limit by kind of drive, and shaped the benchmark that set it: whole jobs run 1, 2, 4, 8 and 15 at a time, on a USB hard drive and on an NVMe drive, with the system's file cache emptied first. Move the slider to see what each level did.</p>
-        <div id="slots-demo">
+        <p>The first version read two files at once from every drive. I proposed a limit by kind of drive, and shaped the benchmark that set it: whole jobs run 1, 2, 4, 8 and 15 at a time, on a USB hard drive and on an NVMe drive, with the system's file cache emptied first. Move the slider, or click the chart, to see what each level did.</p>
+        <div class="panel" id="slots-demo">
             <div class="cosmic-controls">
                 <label><input type="radio" name="slots-drive" value="hdd" checked> USB hard drive</label>
                 <label><input type="radio" name="slots-drive" value="nvme"> NVMe drive</label>
-                <label>Files at once: <input type="range" id="slots-level" min="0" max="4" value="2" step="1"> <strong id="slots-count">4</strong></label>
+                <span class="slots-range"><label for="slots-level">Files at once:</label> <input type="range" id="slots-level" min="0" max="4" value="2" step="1"> <strong id="slots-count">4</strong></span>
             </div>
-            <table class="bars">
-                <tr><th scope="row">Images finished each second</th><td><span id="slots-rate"><i></i><b></b></span></td></tr>
-                <tr><th scope="row">Time for one image, the middle value</th><td><span id="slots-time"><i></i><b></b></span></td></tr>
-            </table>
-            <p id="slots-verdict" aria-live="polite"></p>
+            <p class="queue-label">Images finished each second <span class="slots-key"><i class="nvme"></i>NVMe drive <i class="hdd"></i>USB hard drive <i class="ring"></i>the limit Cosmic uses</span></p>
+            <div id="slots-chart"></div>
+            <p id="slots-verdict" class="panel-status" aria-live="polite"></p>
+            <div class="table-scroll">
             <table id="slots-data">
                 <caption>The measurement: 3,296 images from a real library, 659 at each level, on an 8-core processor.</caption>
                 <tr><th scope="col">Files at once</th><th scope="col">Hard drive, images a second</th><th scope="col">Hard drive, ms for one</th><th scope="col">NVMe, images a second</th><th scope="col">NVMe, ms for one</th></tr>
@@ -206,6 +210,7 @@ image: /projects/cosmic/img/share.jpg
                 <tr><td>8</td><td>39.8</td><td>111</td><td>148.8</td><td>33</td></tr>
                 <tr><td>15</td><td>40.6</td><td>245</td><td>144.5</td><td>61</td></tr>
             </table>
+            </div>
         </div>
         <p>The hard drive is limited by its head: past four at once it spends its time seeking. The NVMe drive is limited by the processor, so it scales until every core is busy and no further. Cosmic detects each drive's type and gives a hard drive 4 places and an SSD one per core. The old limit of two reached about two thirds of what the hard drive can do, and little more than a quarter of what the NVMe drive can.</p>
         <p>Two things in that write-up matter as much as the result. A first run levelled off at exactly four, which turned out to be the size of Node's own thread pool, and it was thrown away. Later a fault was found in the step that empties the file cache, and the whole measurement was run again on a real library. It pointed to the same limits.</p>
@@ -332,9 +337,13 @@ image: /projects/cosmic/img/share.jpg
         </div>
         <h3 id="throttle">Signals that never stop</h3>
         <p>Scrolling fires an event many times a second, and the server needs to know what's on screen while the scrolling goes on. So the report is throttled: one goes out at once, then at most one every 150 ms, and a last one where the scrolling stops. Scroll this box to see how few messages that takes.</p>
-        <div id="throttle-demo">
+        <div class="panel" id="throttle-demo">
             <div class="throttle-box" tabindex="0" role="group" aria-label="A box to scroll"><div></div></div>
-            <p aria-live="off">Scroll events: <strong id="throttle-events">0</strong>. Reports sent: <strong id="throttle-sent">0</strong>.</p>
+            <div class="throttle-strips">
+                <span>Scroll events: <strong id="throttle-events">0</strong></span><canvas data-strip="events" aria-hidden="true"></canvas>
+                <span>Reports sent: <strong id="throttle-sent">0</strong></span><canvas data-strip="sent" aria-hidden="true"></canvas>
+            </div>
+            <p class="panel-note">Each mark is one event or one report, over the last four seconds.</p>
         </div>
         <h3>How it got here</h3>
         <ul>

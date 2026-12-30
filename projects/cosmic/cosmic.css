@@ -15,7 +15,11 @@
   --c-before: #727a88; /* the grey of "before" bars: context, not a series of its own */
   --c-after: #c07acb;
   --c-short: #4a5160;
+  --c-short-edge: #8f98aa;
   --c-long: #c98a3a;
+  --c-good: #86cf97;
+  --c-hdd: #d9883a; /* the two drives in the chart of files read at once */
+  --c-nvme: #4f9bd9;
   accent-color: var(--c-accent);
 }
 
@@ -90,18 +94,134 @@ footer {
   color: var(--c-muted);
 }
 
-/* The interactive parts */
+/* The page's own text: a little more room between sections and list items */
+
+#post-page h2 {
+  margin-top: 1.4em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--c-line);
+}
+#post-page h1 + p {
+  font-size: 1.1em;
+}
+#post-page li + li {
+  margin-top: 0.35em;
+}
+#post-page small,
+#post-page figcaption,
+#post-page caption {
+  color: var(--c-muted);
+}
+#post-page > .content > img {
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+}
+.notes-contents {
+  columns: 2 14em;
+  column-gap: 2em;
+}
+
+/* A panel holds one interactive part */
+
+.panel,
+.diagram {
+  margin: 1.5em 0;
+  padding: 1em 1.1em;
+  background: var(--c-sunken);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+}
+.panel > :first-child,
+.diagram > :first-child {
+  margin-top: 0;
+}
+.panel > :last-child,
+.diagram > :last-child {
+  margin-bottom: 0;
+}
+.panel-status,
+.diagram-step {
+  margin: 0.9em 0;
+}
+.panel-note {
+  margin: 0.9em 0;
+  font-size: 0.8em;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.queue-label {
+  margin: 1.1em 0 0.5em;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--c-muted);
+}
+
+/* Buttons and choices */
 
 .cosmic-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5em 1em;
+  gap: 0.5em;
   align-items: center;
-  margin: 1em 0;
+  margin: 0.9em 0;
 }
-.cosmic-controls button {
-  padding: 0.4em 0.9em;
+.cosmic-controls button,
+.diagram-steps button {
+  font: inherit;
+  font-size: 0.8em;
+  color: var(--c-strong);
+  background: var(--c-raised);
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  min-height: 2.6em;
+  padding: 0 1em;
   cursor: pointer;
+}
+.cosmic-controls button:hover:not(:disabled),
+.diagram-steps button:hover {
+  border-color: var(--c-accent);
+}
+.cosmic-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* A choice of one: each option is a pill, and the chosen one is filled. */
+.cosmic-controls label:has(input[type='radio']) {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8em;
+  min-height: 2.6em;
+  padding: 0 1.1em;
+  color: var(--c-strong);
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cosmic-controls label:has(input[type='radio']):hover {
+  border-color: var(--c-accent);
+}
+.cosmic-controls label:has(input:checked) {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-sunken);
+  font-weight: 700;
+}
+.cosmic-controls label:has(input:focus-visible) {
+  outline: 2px solid var(--c-strong);
+  outline-offset: 2px;
+}
+.cosmic-controls input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+:is(.panel, .diagram) :is(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-strong);
+  outline-offset: 2px;
+}
+:is(.panel, .diagram) progress {
+  width: 100%;
+  height: 0.5em;
 }
 
 /* The wall: a working model of the reading order */
@@ -109,6 +229,8 @@ footer {
 .wall {
   height: 21em;
   overflow-y: auto;
+  border-radius: 6px;
+  scrollbar-color: var(--c-line) transparent;
 }
 .wall > div {
   display: grid;
@@ -117,6 +239,7 @@ footer {
 }
 .wall i {
   aspect-ratio: 1;
+  border-radius: 3px;
   background-color: var(--c-raised);
 }
 .wall i.reading {
@@ -133,20 +256,17 @@ footer {
   display: block;
   width: 100%;
   height: 24px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 /* Diagrams: boxes with lines between them, followed step by step */
 
-.diagram {
-  margin: 1.5em 0;
-}
 .diagram-map {
   position: relative;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 3.2em clamp(1.2em, 9%, 5em);
-  margin: 1.5em 0;
+  gap: 3.4em clamp(1.2em, 9%, 5em);
+  margin: 1.4em 0;
 }
 .diagram-map svg {
   position: absolute;
@@ -167,8 +287,14 @@ footer {
   stroke: var(--c-bad);
   stroke-dasharray: 6 6;
 }
-.diagram-map circle {
+.diagram-map marker.sent {
   fill: var(--c-accent);
+}
+.diagram-map marker.lost {
+  fill: var(--c-bad);
+}
+.diagram-map circle {
+  fill: var(--c-strong);
 }
 .diagram-map circle.lost {
   fill: var(--c-bad);
@@ -176,62 +302,267 @@ footer {
 .diagram-box {
   position: relative;
   z-index: 1;
-  padding: 0.7em;
+  padding: 0.7em 0.5em;
   background: var(--c-raised);
-  border: 2px solid var(--c-line);
-  border-radius: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
   font-size: 0.85em;
   line-height: 1.35;
   text-align: center;
   overflow-wrap: anywhere;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.diagram-box.active {
+.diagram-box:is(.from, .to) {
   border-color: var(--c-accent);
+}
+.diagram-box.to {
+  box-shadow: 0 0 0 2px var(--c-accent);
 }
 .diagram-box small {
   display: block;
+  color: var(--c-muted);
+}
+.diagram .diagram-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  list-style: none;
+  margin: 0.9em 0 0;
+  padding: 0;
+}
+#post-page .diagram-steps li {
+  margin: 0;
+}
+.diagram-steps button {
+  min-width: 2.6em;
+  padding: 0;
+  border-radius: 999px;
+}
+.diagram-steps button.done {
+  border-color: var(--c-muted);
+}
+.diagram-steps button[aria-current] {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-sunken);
+  font-weight: 700;
 }
 .diagram-step {
-  min-height: 5em;
-  margin: 0;
+  min-height: 4.2em;
 }
 
 /* The reading queue */
 
 .queue-slots {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
   gap: 8px;
 }
 .queue-slots > div {
-  border: 2px solid var(--c-line);
-  border-radius: 4px;
-  padding: 0.4em;
-  height: 4.2em;
-  font-size: 0.85em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-height: 4.4em;
+  padding: 0.5em 0.6em;
+  border: 1px solid var(--c-line);
+  border-left-width: 4px;
+  border-radius: 6px;
+  font-size: 0.8em;
   line-height: 1.35;
+  color: var(--c-muted);
 }
-.queue-slots progress {
-  width: 100%;
+.queue-slots > .short {
+  border-left-color: var(--c-short-edge);
+  color: var(--c-strong);
+}
+.queue-slots > .long {
+  border-left-color: var(--c-long);
+  color: var(--c-strong);
+}
+#queue-model ol {
+  margin: 0;
+  padding-left: 1.6em;
+  font-size: 0.85em;
+}
+#queue-model ol > li {
+  margin: 0;
+  padding: 0.3em 0;
+  border-top: 1px solid var(--c-raised);
 }
 .queue-files {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
-  min-height: 1.5em;
+  min-height: 1.6em;
+  margin-top: 0.2em;
+}
+span.queue-files {
+  display: inline-flex;
+  min-height: 0;
+  margin: 0;
+  vertical-align: middle;
 }
 .queue-files i {
-  min-width: 1.9em;
+  min-width: 2em;
   padding: 0 0.3em;
+  border-radius: 3px;
   background: var(--c-short);
   color: var(--c-strong);
-  font: 0.75em/1.8 'Open Sans', sans-serif;
+  font: 700 0.75rem/1.8 'Open Sans', sans-serif;
   text-align: center;
 }
 .queue-files i.long {
-  min-width: 4em;
+  min-width: 3.6em;
   background: var(--c-long);
   color: var(--c-sunken);
+}
+
+/* Blocking: two results side by side */
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15em, 1fr));
+  gap: 0.6em 2em;
+  margin: 1em 0 0;
+}
+.results dt {
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--c-muted);
+}
+.results dd {
+  margin: 0;
+}
+.results .bad {
+  color: var(--c-bad);
+}
+.results .good {
+  color: var(--c-good);
+}
+
+/* Files at once per drive: the chart */
+
+#slots-chart {
+  height: 250px;
+}
+#slots-chart svg {
+  display: block;
+}
+#slots-chart text {
+  fill: var(--c-muted);
+  font: 12px 'Open Sans', sans-serif;
+}
+#slots-chart .tick.picked,
+#slots-chart .value,
+#slots-chart .name {
+  fill: var(--c-strong);
+  font-weight: 700;
+}
+#slots-chart .value {
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--c-sunken);
+  stroke-width: 4px;
+}
+#slots-chart .grid {
+  stroke: var(--c-raised);
+}
+#slots-chart .guide {
+  stroke: var(--c-line);
+  stroke-dasharray: 3 4;
+}
+#slots-chart .series {
+  fill: none;
+  stroke-width: 2;
+}
+#slots-chart .point {
+  stroke: var(--c-sunken);
+  stroke-width: 2;
+}
+#slots-chart .limit {
+  fill: none;
+  stroke-width: 2;
+}
+#slots-chart :is(.series, .limit).hdd {
+  stroke: var(--c-hdd);
+}
+#slots-chart :is(.series, .limit).nvme {
+  stroke: var(--c-nvme);
+}
+#slots-chart .point.hdd {
+  fill: var(--c-hdd);
+}
+#slots-chart .point.nvme {
+  fill: var(--c-nvme);
+}
+#slots-chart .hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.slots-key {
+  font-weight: 400;
+  margin-left: 0.8em;
+  white-space: nowrap;
+}
+.slots-key i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin: 0 0.35em 0 0.9em;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+.slots-key .nvme {
+  background: var(--c-nvme);
+}
+.slots-key .hdd {
+  background: var(--c-hdd);
+}
+.slots-key .ring {
+  border: 2px solid var(--c-muted);
+}
+.slots-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.8em;
+  margin-left: 0.4em;
+}
+#slots-level {
+  width: 9em;
+}
+
+/* Throttling: a box to scroll, and two strips of marks */
+
+.throttle-box {
+  height: 9em;
+  overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  scrollbar-color: var(--c-line) transparent;
+}
+.throttle-box > div {
+  height: 300em;
+  background: repeating-linear-gradient(var(--c-raised) 0 2em, var(--c-sunken) 2em 4em);
+}
+.throttle-strips {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 0.5em 1em;
+  align-items: center;
+  margin-top: 1em;
+  font-size: 0.85em;
+}
+.throttle-strips canvas {
+  width: 100%;
+  height: 1.6em;
+  border-radius: 3px;
+  background: var(--c-raised);
+  color: var(--c-muted); /* the colour of the marks */
+}
+.throttle-strips canvas[data-strip='sent'] {
+  color: var(--c-accent);
 }
 
 /* Before and after bars */
@@ -246,36 +577,58 @@ footer {
   text-align: left;
   font-weight: 400;
 }
+.bars caption {
+  padding-bottom: 0.6em;
+}
 .bars th,
 .bars td {
-  padding: 0.4em 0.8em 0.4em 0;
+  padding: 0.5em 0.8em 0.5em 0;
   vertical-align: top;
+  border-top: 1px solid var(--c-raised);
 }
 .bars td {
   width: 60%;
 }
-.bars span {
+.bars span:not(.bars-key) {
   display: flex;
   align-items: center;
   gap: 0.5em;
   line-height: 1.4;
   padding-right: 5.5em;
 }
-.bars i {
+.bars td i {
   flex: none;
   width: var(--w);
+  min-width: 2px;
   height: 0.7em;
+  border-radius: 0 3px 3px 0;
   background: var(--c-before);
 }
-.bars span + span i,
-.bars-key i + i,
+.bars td span + span i,
 .bars-key .after {
   background: var(--c-after);
+}
+.bars td span + span b {
+  font-weight: 700;
+  color: var(--c-strong);
 }
 .bars b {
   flex: none;
   font-weight: 400;
   margin-right: -5.5em;
+}
+.bars-key {
+  display: inline-block;
+  margin: 0.3em 1em 0 0;
+  color: var(--c-ink);
+}
+.bars-key i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  border-radius: 2px;
+  background: var(--c-before);
 }
 
 /* Small previews of details, side by side */
@@ -294,7 +647,9 @@ footer {
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  margin-bottom: 0.5em;
+  margin-bottom: 0.6em;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
 }
 .tiny figcaption {
   font-size: 0.85em;
@@ -309,45 +664,53 @@ footer {
   font-size: 0.9em;
 }
 #post-page table:not(.bars) :is(th, td) {
-  padding: 0.35em 1em 0.35em 0;
+  padding: 0.4em 1.2em 0.4em 0;
   border-bottom: 1px solid var(--c-line);
   text-align: left;
   vertical-align: top;
+}
+#post-page table:not(.bars) th {
+  color: var(--c-muted);
 }
 #post-page caption {
   text-align: left;
   padding-bottom: 0.4em;
 }
-
-/* The other widgets */
-
-#block-demo progress {
+.panel table:not(.bars) {
   width: 100%;
 }
-.throttle-box {
-  height: 9em;
-  overflow-y: auto;
-  border: 2px solid var(--c-line);
-  border-radius: 4px;
-}
-.throttle-box > div {
-  height: 300em;
-  background: repeating-linear-gradient(var(--c-raised) 0 2em, var(--c-sunken) 2em 4em);
-}
-#slots-level {
-  vertical-align: middle;
+.table-scroll {
+  overflow-x: auto;
 }
 
-/* The key above a pair of bars */
-
-.bars-key {
-  display: inline-block;
-  margin-right: 1em;
-}
-.bars-key i {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.4em;
-  background: var(--c-before);
+@media (max-width: 600px) {
+  .panel,
+  .diagram {
+    padding: 0.8em;
+  }
+  .diagram-map {
+    gap: 2.6em 0.8em;
+  }
+  .diagram-box {
+    font-size: 0.75em;
+    padding: 0.6em 0.3em;
+  }
+  .diagram-step {
+    min-height: 7em;
+  }
+  .throttle-strips {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2em;
+  }
+  .slots-key {
+    display: block;
+    margin: 0.3em 0 0;
+    white-space: normal;
+  }
+  .slots-key i:first-child {
+    margin-left: 0;
+  }
+  #slots-data {
+    font-size: 0.75em;
+  }
 }

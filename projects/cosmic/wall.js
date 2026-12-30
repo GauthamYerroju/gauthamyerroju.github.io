@@ -36,7 +36,8 @@
   let readCount;
   let order = buttons.added.checked ? 'added' : 'screen'; // a reload may keep the choice
   let paused = true;
-  let inView = true;
+  let inView = false; // the reading starts when the wall is first seen
+  let looping = false;
   let screen = [0, 0]; // first file on screen, and the one after the last
   let direction = 1;
   let clock = 0; // the model's own time, which stops while paused
@@ -136,15 +137,16 @@
   }
 
   function frame(now) {
-    if (paused || !inView) return;
+    if (paused || !inView) return (looping = false);
     clock += Math.min(100, now - last);
     last = now;
     measureScreen();
     advance();
     report();
     drawMap();
-    if (readCount < FILES) requestAnimationFrame(frame);
-    else setPaused(true);
+    if (readCount < FILES) return requestAnimationFrame(frame);
+    looping = false;
+    setPaused(true);
   }
 
   function setPaused(value) {
@@ -156,6 +158,8 @@
   }
 
   function resume() {
+    if (looping || paused || !inView) return;
+    looping = true;
     last = performance.now();
     requestAnimationFrame(frame);
   }
@@ -202,8 +206,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setPaused(still);
   new IntersectionObserver(([entry]) => {
-    const was = inView;
     inView = entry.isIntersecting;
-    if (inView && !was && !paused) resume();
+    resume();
   }).observe(wall);
 })();

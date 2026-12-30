@@ -33,7 +33,7 @@ image: /projects/cosmic/img/share.jpg
         <ul>
             <li><strong>Catalog files where they are.</strong> In the folders it watches, Cosmic never copies, moves, renames or edits anything, so the folders are the same after trying it as before.</li>
             <li><strong>Know a picture by its contents, not its path.</strong> Names and folders change, and the picture doesn't. Whatever Cosmic learns belongs to the picture.</li>
-            <li><strong>Local by default, and AI by choice.</strong> By default, no picture goes to a cloud AI service, and anything that leaves the computer is opt-in. The planned AI features are the owner's to turn on.</li>
+            <li><strong>Local by default, and AI by choice.</strong> AI is off by default. No picture goes to a cloud AI service unless the owner opts in, and the same holds for anything else that leaves the computer. The planned AI features are the owner's to turn on.</li>
             <li><strong>Every click answers at once.</strong> Its effect shows within a frame, and placeholders stand in for whatever is still loading.</li>
             <li><strong>Never lose progress.</strong> Work survives a crash or a restart and carries on where it stopped. Only the listing of folders starts over, and that is quick.</li>
             <li><strong>One bad file never breaks the whole.</strong> It's reported and skipped, and everything else continues.</li>
@@ -97,6 +97,7 @@ image: /projects/cosmic/img/share.jpg
         <h2>Highlights</h2>
         <h3>Nothing waits</h3>
         <p>Reading a large collection takes hours of disk and processor time, and the app has to stay quick throughout. The server's main thread only answers requests, talks to the database and decides what runs next. Reading, hashing and decoding run in worker processes at low priority. The reading order follows the screen, as this small model shows: scroll the wall, and wherever it stops is read next. Then choose "First to last" and jump to the other end.</p>
+        <div class="panel" id="wall-demo">
         <div class="cosmic-controls">
             <label><input type="radio" name="wall-order" id="order-screen" checked> The screen first</label>
             <label><input type="radio" name="wall-order" id="order-added"> First to last</label>
@@ -106,7 +107,9 @@ image: /projects/cosmic/img/share.jpg
         </div>
         <div class="wall" id="wall" tabindex="0" role="group" aria-label="A wall of 480 files being read. Scroll it with the arrow keys."><div aria-hidden="true"></div></div>
         <canvas class="wall-map" id="map" aria-hidden="true"></canvas>
-        <p>Waiting on this screen: <strong id="waiting">0</strong>. Read: <strong id="read">0</strong> of 480. This screen was full after: <strong id="filled">not yet</strong>.</p>
+        <p class="panel-status">Waiting on this screen: <strong id="waiting">0</strong>. Read: <strong id="read">0</strong> of 480. This screen was full after: <strong id="filled">not yet</strong>.</p>
+        <p class="panel-note">The strip under the wall is the whole wall in small, with this screen outlined.</p>
+        </div>
 
         <h3>Numbers are measured</h3>
         <p>The aim is that every limit, size and timeout has a measurement behind it. I ask for the "before" run first, on real hardware: a USB hard drive, an NVMe drive and a mid-range Android phone. Each benchmark that settled a decision is <a href="notes/#measuring">written up like a short paper</a>.</p>
