@@ -532,7 +532,7 @@ for (const diagram of document.querySelectorAll('.diagram')) {
   if (!demo) return;
   const LEVELS = [1, 2, 4, 8, 15];
   const drives = [
-    { id: 'hdd', name: 'A hard drive', rate: [14.3, 25.4, 37.9, 39.8, 40.6], time: [46, 52, 75, 111, 245], used: 4, why: 'Its head is the limit: past four, it gains at most 7%, and each file takes longer.' },
+    { id: 'hdd', name: 'A hard drive', rate: [14.3, 25.4, 37.9, 39.8, 40.6], time: [46, 52, 75, 111, 245], used: 4, why: 'The read head is the limit: past four files at once, the total rises by at most 7%, and each file takes longer.' },
     { id: 'nvme', name: 'An NVMe drive', rate: [21.2, 41.2, 83.8, 148.8, 144.5], time: [31, 30, 29, 33, 61], used: 8, why: 'The processor is the limit: it scales until every core is busy, 8 on this PC.' },
   ];
   const level = document.getElementById('slots-level');
@@ -601,11 +601,11 @@ for (const diagram of document.querySelectorAll('.diagram')) {
   if (!demo) return;
   // Each node: its look, its label, and what happens there.
   const BRANCHES = [
-    ['The worker crashes', [['bad', 'Worker dies', 'The worker process dies in the decoder. The server is unharmed, and the job goes back to waiting.'], ['alone', 'One more try, alone', 'It runs again with nothing else running, in case the crash was a shortage of memory.'], ['end bad', 'Reported: decoder crashed', 'A second crash, alone, is the file. It is set aside and never retried on its own.']]],
+    ['The worker crashes', [['bad', 'Worker dies', 'The worker process dies in the decoder. The server is unharmed, and the job goes back to waiting.'], ['alone', 'One more try, alone', 'It runs again with nothing else running, in case the crash was a shortage of memory.'], ['end bad', 'Reported: decoder crashed', 'If it crashes again with nothing else running, the file is to blame. It is set aside and never retried on its own.']]],
     ['The disk gives an error', [['bad', 'Read fails', 'A read fails. Drives and network shares often recover.'], ['wait', 'Wait 30 s, 2 min, 10 min', 'The job is tried again after each wait, and the waits grow: retry with backoff.'], ['end bad', 'Reported: disk error', 'If the last try fails too, it is reported, with a Retry button.']]],
     ['The drive is unplugged', [['bad', 'Folder gone', "The folder can't be reached. Nothing is wrong with the file."], ['wait', 'Check every minute', 'The job simply keeps waiting, and counts no failure.'], ['end good', 'Read when it returns', 'Once the drive is back, the work carries on.']]],
     ['The file is damaged', [['bad', "Can't be decoded", 'The file is read without trouble, but no decoder can draw it.'], ['end bad', 'Reported at once', 'The same bytes would give the same answer, so there is no retry. The decoder’s own message is kept.']]],
-    ['The worker goes silent', [['bad', 'Silent for 6 minutes', 'Nothing is heard from the worker for 6 minutes.'], ['end bad', 'Stopped and reported', 'The worker is stopped. A second try could hold one of the drive’s places for as long again.']]],
+    ['The worker goes silent', [['bad', 'Silent for 6 minutes', 'Nothing is heard from the worker for 6 minutes.'], ['end bad', 'Stopped and reported', 'The worker is stopped. A second try could tie up one of the drive’s reads for another six minutes.']]],
     ['The file changes meanwhile', [['bad', 'Result dropped', 'A scan found that the file changed while it was being read, so the old result is dropped.'], ['end good', 'New version read', 'The new version is read like any new file.']]],
   ];
   demo.replaceChildren();

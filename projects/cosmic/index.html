@@ -45,9 +45,9 @@ image: /projects/cosmic/img/share.jpg
         <h2 id="apart">What sets it apart</h2>
         <p class="idea">Most apps of this kind, such as Eagle and Immich, are built around a library they manage. Cosmic leaves every file where it is.</p>
         <div class="tiny">
-            <figure><img src="img/tiny-rows.webp" alt="Pictures of different shapes laid out in rows of equal height." loading="lazy"><figcaption>Three layouts that keep every picture's shape, and a jump to anywhere lands at once.</figcaption></figure>
+            <figure><img src="img/tiny-rows.webp" alt="Pictures of different shapes laid out in rows of equal height." loading="lazy"><figcaption>Three layouts keep every picture's shape. Dragging the scrollbar anywhere shows that part at once.</figcaption></figure>
             <figure><img src="img/tiny-hover.webp" alt="A video in the grid with film perforations down both sides and a bar naming its format." loading="lazy"><figcaption>Videos look like film. Moving the pointer across one steps through its frames.</figcaption></figure>
-            <figure><img src="img/tiny-folders.webp" alt="Two folders, each showing one of its pictures as a cover." loading="lazy"><figcaption>Folder covers are read early, so a folder is recognisable before the rest of it is.</figcaption></figure>
+            <figure><img src="img/tiny-folders.webp" alt="Two folders, each showing one of its pictures as a cover." loading="lazy"><figcaption>A folder's covers are read early, so it can be recognised before the rest is read.</figcaption></figure>
             <figure><img src="img/tiny-broken.webp" alt="A dark box with a warning icon and the words: Can't determine type." loading="lazy"><figcaption>A file that can't be read still shows up, and says why.</figcaption></figure>
         </div>
         <ul>
@@ -74,10 +74,10 @@ image: /projects/cosmic/img/share.jpg
         <div class="diagram" id="system-diagram">
             <div class="diagram-map">
                 <div class="diagram-group" style="grid-area: 2 / 1 / 4 / 4"><span>Server process</span></div>
-                <div class="diagram-box" data-box="tab" data-tone="blue" style="grid-area: 1 / 1"><svg class="ico"><use href="#i-browser"/></svg><strong>Tab on the PC</strong><small>the one in use</small></div>
-                <div class="diagram-box" data-box="tab2" data-tone="blue" style="grid-area: 1 / 3"><svg class="ico"><use href="#i-phone"/></svg><strong>Tab on a phone</strong><small>open on the same folder</small></div>
+                <div class="diagram-box" data-box="tab" data-tone="blue" style="grid-area: 1 / 1"><svg class="ico"><use href="#i-browser"/></svg><strong>Browser tab on the PC</strong><small>the one in use</small></div>
+                <div class="diagram-box" data-box="tab2" data-tone="blue" style="grid-area: 1 / 3"><svg class="ico"><use href="#i-phone"/></svg><strong>Browser tab on a phone</strong><small>open on the same folder</small></div>
                 <div class="diagram-box" data-box="api" data-tone="blue" style="grid-area: 2 / 1"><svg class="ico"><use href="#i-api"/></svg><strong>HTTP API</strong><small>asks and answers</small></div>
-                <div class="diagram-box" data-box="hub" data-tone="green" style="grid-area: 2 / 3"><svg class="ico"><use href="#i-hub"/></svg><strong>Live hub</strong><small>pushes to tabs</small></div>
+                <div class="diagram-box" data-box="hub" data-tone="green" style="grid-area: 2 / 3"><svg class="ico"><use href="#i-hub"/></svg><strong>Live hub</strong><small>pushes to browser tabs</small></div>
                 <div class="diagram-box" data-box="scanner" data-tone="amber" style="grid-area: 3 / 1"><svg class="ico"><use href="#i-scan"/></svg><strong>Scanner</strong><small>lists folders</small></div>
                 <div class="diagram-box" data-box="catalog" data-tone="violet" style="grid-area: 3 / 2"><svg class="ico"><use href="#i-db"/></svg><strong>Catalog</strong><small>SQLite</small></div>
                 <div class="diagram-box" data-box="scheduler" data-tone="orchid" style="grid-area: 3 / 3"><svg class="ico"><use href="#i-queue"/></svg><strong>Scheduler</strong><small>picks what's next</small></div>
@@ -89,14 +89,14 @@ image: /projects/cosmic/img/share.jpg
                 <ol data-flow="A new picture is found" data-intro="Step 0: a new file has been copied into a watched folder, and nothing knows about it yet.">
                     <li data-from="drive" data-to="scanner">The scanner lists the folder: names, sizes and dates. It opens no file, so even a large folder is listed quickly.</li>
                     <li data-from="scanner" data-to="catalog">It saves the file, and a job that says the file still has to be read. A restart can't lose that job.</li>
-                    <li data-from="catalog" data-to="scheduler">The scheduler takes the job when a worker and a place on the file's drive are free.</li>
+                    <li data-from="catalog" data-to="scheduler">The scheduler takes the job when a worker is free and the file's drive is below its limit of files read at once.</li>
                     <li data-from="scheduler" data-to="worker">A worker process gets the job.</li>
                     <li data-from="drive" data-to="worker">The worker reads the file: its real format, a hash of its contents, its size and dates, and a thumbnail.</li>
                     <li data-from="worker" data-to="scheduler">The result goes back to the server process.</li>
                     <li data-from="scheduler" data-to="catalog">The picture is saved and the job is deleted.</li>
                     <li data-from="scheduler" data-to="hub">The live hub hears that the picture is ready.</li>
-                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the tab on the PC is told, and fetches the thumbnail if it shows the picture.</li>
-                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone is told in the same way. No tab has to ask.</li>
+                    <li data-from="hub" data-to="tab" data-kind="socket">Socket: the browser tab on the PC is told, and fetches the thumbnail if it shows the picture.</li>
+                    <li data-from="hub" data-to="tab2" data-kind="socket">Socket: the phone is told in the same way. No browser tab has to ask.</li>
                 </ol>
                 <h4>A folder is opened</h4>
                 <ol data-flow="A folder is opened" data-intro="Step 0: someone clicks a folder in the tab on the PC.">
@@ -121,7 +121,7 @@ image: /projects/cosmic/img/share.jpg
         <div class="cards">
             <a href="notes/#catalog"><strong>Catalog</strong><span>A picture is its contents, not its name.</span><small>Content-addressed storage</small></a>
             <a href="notes/#processing"><strong>Processing</strong><span>Hours of work, ordered by what's on screen.</span><small>Priority scheduling</small></a>
-            <a href="notes/#failures"><strong>Failures</strong><span>One rule for each cause.</span><small>Retry with backoff</small></a>
+            <a href="notes/#failures"><strong>Failures</strong><span>One rule for each cause of failure.</span><small>Retry with backoff</small></a>
             <a href="notes/#live"><strong>Live updates</strong><span>A lost message can't leave a screen wrong.</span><small>Level-triggered signals</small></a>
             <a href="notes/#browsing"><strong>Browsing</strong><span>50,000 pictures, about a hundred boxes.</span><small>List virtualization</small></a>
             <a href="notes/#access">  <strong>Access</strong><span>The home network, and only the owner.</span><small>Least privilege</small></a>
@@ -129,13 +129,13 @@ image: /projects/cosmic/img/share.jpg
 
         <h2 id="highlights">Highlights</h2>
         <div class="cards">
-            <a href="notes/#processing"><strong>The screen comes first</strong><span>The reading order follows what each tab shows, and short work goes before long.</span><small>Priority scheduling</small></a>
-            <a href="notes/#queue"><strong>Scrolling writes nothing</strong><span>Jobs stay in the database, and what a tab shows lives in memory. A minute of scrolling went from 163 MB written to 56.</span><small>Durable and ephemeral state</small></a>
+            <a href="notes/#processing"><strong>The screen comes first</strong><span>The reading order follows what each browser tab shows, and short work goes before long.</span><small>Priority scheduling</small></a>
+            <a href="notes/#queue"><strong>Scrolling rewrites no rows</strong><span>Jobs stay in the database, and what a browser tab shows lives in memory. In a minute of scrolling, the server wrote 56 MB to disk instead of 163.</span><small>Durable and ephemeral state</small></a>
             <a href="notes/#blocking"><strong>Nothing blocks</strong><span>One thread takes every request. Background decoding runs in separate processes, so a crash takes one worker, not the server.</span><small>Process isolation</small></a>
             <a href="notes/#slots"><strong>The main limits are measured</strong><span>Four files at once on a hard drive, one per core on an NVMe drive, from runs at 1 to 15 at once.</span><small>Admission control</small></a>
             <a href="notes/#live"><strong>Missing a message costs nothing</strong><span>A push says "read again" or carries the whole state, and a reconnect reads again.</span><small>Level-triggered signals</small></a>
             <a href="notes/#catalog"><strong>Copies are free</strong><span>Files with the same bytes share one record and one thumbnail.</span><small>Content-addressed storage</small></a>
-            <a href="notes/#failures"><strong>A bad file is set aside</strong><span>A file that crashes a worker gets one more try, alone.</span><small>Poison messages</small></a>
+            <a href="notes/#failures"><strong>A bad file can't crash the program</strong><span>It may crash one worker. It then gets one more try alone, and is set aside.</span><small>Poison messages</small></a>
             <a href="notes/#pacing"><strong>One client can't crowd out the others</strong><span>Requests are limited, connections are capped, and signed-in sessions take turns.</span><small>Rate limiting</small></a>
             <a href="notes/#measuring"><strong>Numbers have reasons</strong><span>Eight benchmarks written up like short papers, and over 210 tuned numbers listed.</span><small>Tail latency</small></a>
         </div>
@@ -159,12 +159,12 @@ image: /projects/cosmic/img/share.jpg
         <h2 id="working">How I work</h2>
         <p class="idea">Design first. Code is written once the design is settled.</p>
         <ul>
-            <li><strong>A sound framework before code.</strong> When two live-update bugs turned up, I asked for the rules they broke before any fix.</li>
+            <li><strong>A framework before one-off fixes.</strong> When two live-update bugs turned up, I asked for rules on what each channel carries before either was patched.</li>
             <li><strong>Consistency.</strong> One function decides whether a job may start. One table holds every file that failed.</li>
-            <li><strong>Safety.</strong> Watched folders are read-only, and a drive that may be a different one is never scanned without asking.</li>
-            <li><strong>Refinement.</strong> A fix that passed every test was replaced when a second look showed a flaw.</li>
-            <li><strong>Evidence.</strong> A classifier that scored 99% was rejected after I looked at the pictures it had sorted.</li>
-            <li><strong>AI agents inside those rules.</strong> Decisions before code, one owner per piece of parallel work, and an independent check of audits and large changes.</li>
+            <li><strong>Safety.</strong> Watched folders are read-only, and a drive that may not be the one scanned before is never scanned without asking.</li>
+            <li><strong>Refinement.</strong> A guard that kept low-priority work from waiting forever was built, then removed when a better reading order made it unnecessary.</li>
+            <li><strong>Evidence.</strong> An experimental classifier, meant to tell line art from photographs, scored 99%. I rejected it after looking at the pictures it had sorted.</li>
+            <li><strong>AI agents inside those rules.</strong> Decisions before code, one agent for each piece of parallel work, and an independent check of audits and large changes.</li>
         </ul>
 
         <p><a href="notes/">Read the engineering notes</a>, with a model to operate for each subsystem.</p>
