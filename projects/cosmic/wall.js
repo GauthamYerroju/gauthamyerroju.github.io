@@ -1,4 +1,4 @@
-// The working model at the top of the page: a wall of files read four at a time, in one of two
+// The working model on the project page: a wall of files read four at a time, in one of two
 // orders. It is a simplified model of Cosmic's scheduler, written for this page, not its code.
 (() => {
   const FILES = 480;
@@ -7,7 +7,7 @@
   const READ_MS = 180; // a short job's measured average on the USB hard drive
 
   const wall = document.getElementById('wall');
-  const list = wall.querySelector('ol');
+  const list = wall.querySelector('div');
   const map = document.getElementById('map');
   const pen = map.getContext('2d');
   const out = {
@@ -24,7 +24,7 @@
   };
 
   const tiles = Array.from({ length: FILES }, (_, i) => {
-    const tile = document.createElement('li');
+    const tile = document.createElement('i');
     const picture = (i * 53) % PICTURES;
     tile.style.backgroundPosition = `${((picture % 12) / 11) * 100}% ${(Math.floor(picture / 12) / 9) * 100}%`;
     list.append(tile);
@@ -34,7 +34,7 @@
   let state; // per file: 0 waiting, 1 being read, 2 read
   let running; // files being read, each with the time its read ends
   let readCount;
-  let order = 'screen';
+  let order = buttons.added.checked ? 'added' : 'screen'; // a reload may keep the choice
   let paused = true;
   let inView = true;
   let screen = [0, 0]; // first file on screen, and the one after the last
@@ -110,10 +110,10 @@
     pen.clearRect(0, 0, width, height);
     const cell = width / FILES;
     for (let i = 0; i < FILES; i++) {
-      pen.fillStyle = state[i] === 2 ? '#dda3e4' : state[i] === 1 ? '#ffffff' : '#3d434b';
+      pen.fillStyle = state[i] === 2 ? '#0c80df' : state[i] === 1 ? '#323232' : '#d5d5d5';
       pen.fillRect(i * cell, 6 * ratio, Math.max(1, cell - ratio * 0.5), height - 12 * ratio);
     }
-    pen.strokeStyle = '#ffffff';
+    pen.strokeStyle = '#323232';
     pen.lineWidth = 2 * ratio;
     pen.strokeRect(
       screen[0] * cell + ratio,
@@ -166,8 +166,6 @@
 
   function setOrder(value) {
     order = value;
-    buttons.screen.setAttribute('aria-pressed', String(value === 'screen'));
-    buttons.added.setAttribute('aria-pressed', String(value === 'added'));
     // A comparison is only fair from an empty wall.
     const stopped = paused;
     restart();
@@ -176,8 +174,8 @@
     if (stopped) setPaused(false);
   }
 
-  buttons.screen.addEventListener('click', () => setOrder('screen'));
-  buttons.added.addEventListener('click', () => setOrder('added'));
+  buttons.screen.addEventListener('change', () => setOrder('screen'));
+  buttons.added.addEventListener('change', () => setOrder('added'));
   buttons.pause.addEventListener('click', () => setPaused(!paused));
   buttons.again.addEventListener('click', () => {
     const stopped = paused;
@@ -186,7 +184,6 @@
     if (stopped) setPaused(false);
   });
   buttons.jump.addEventListener('click', () => {
-    // To the largest run of the wall not read yet, as far from here as it goes.
     const end = wall.scrollHeight - wall.clientHeight;
     wall.scrollTop = wall.scrollTop > end / 2 ? 0 : end;
     draw();
@@ -203,36 +200,4 @@
     inView = entry.isIntersecting;
     if (inView && !was && !paused) resume();
   }).observe(wall);
-})();
-
-// Marks the section being read in the contents list.
-(() => {
-  const links = new Map(
-    [...document.querySelectorAll('.contents a')].map((a) => [a.getAttribute('href').slice(1), a]),
-  );
-  const parts = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
-  let current;
-  const mark = () => {
-    let here = null;
-    for (const part of parts) if (part.getBoundingClientRect().top < innerHeight * 0.35) here = part;
-    const link = here && links.get(here.id);
-    if (link === current) return;
-    current?.removeAttribute('aria-current');
-    link?.setAttribute('aria-current', 'location');
-    current = link;
-  };
-  let queued = false;
-  addEventListener(
-    'scroll',
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        mark();
-      });
-    },
-    { passive: true },
-  );
-  mark();
 })();
